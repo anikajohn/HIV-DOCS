@@ -1,0 +1,17 @@
+Subtype: "B"
+samples: "samples.tsv"
+Perc_top_hits: 10 #top x% hits foreach read in diamond output
+e_threshold: 1e-3
+input_dir: <PROJECT_ROOT>
+result_dir: <PROJECT_ROOT>/results_test
+scratch_dir: <SCRATCH_ROOT>
+reference_sequence: "<PROJECT_ROOT>/references/SubtypeB_HIV_seq.fasta"
+min_read_length: 50
+max_read_gc: 70
+min_read_qual_mean: 30
+diamond_db: "<PROJECT_ROOT>/nr_diamond_diy.dmnd"
+
+#parameters for blast zoom workflow
+blast_zoom: False
+# kingdom_to_zoom: Viruses
+# blast_db_zoom: <PROJECT_ROOT>/databases/HIV_subtypes_blast/HIV_subtypes.fasta
