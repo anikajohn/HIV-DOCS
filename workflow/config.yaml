@@ -3,7 +3,7 @@ samples: "samples.tsv"
 Perc_top_hits: 10 #top x% hits foreach read in diamond output
 e_threshold: 1e-3
 input_dir: /cluster/work/bewi/members/anjohn/projects/HIV
-result_dir: /cluster/work/bewi/members/anjohn/projects/HIV/results_test
+result_dir: /cluster/work/bewi/members/anjohn/projects/HIV/results_optimized
 scratch_dir: /cluster/scratch/anjohn
 reference_sequence: "/cluster/work/bewi/members/anjohn/projects/HIV/references/SubtypeB_HIV_seq.fasta"
 min_read_length: 50
