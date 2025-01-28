@@ -120,7 +120,7 @@ rule diamond:
     threads: 64
     shell:
         """
-        ./diamond blastx --threads {threads} \
+        ./scripts/diamond blastx --threads {threads} \
         --query {input} --db {params.database} \
         --outfmt 6 qseqid stitle evalue bitscore staxids sscinames sskingdoms \
         --out {output} \
