@@ -1,2 +1,0 @@
-nR1_prior,nR2_prior,nreads_prior,nR1_post_king,nR2_post_king,nReads_post_king,mean_hits_perR1,median_hits_perR1,std_hits_perR1,mean_hits_perR2,median_hits_perR2,std_hits_perR2,mean_hits_perR1_post_king,median_hits_perR1_post_king,std_hits_perR1_post_king,mean_hits_perR2_post_king,median_hits_perR2_post_king,std_hits_perR2_post_king,method
-4921230,5022565,9943795,4874264,4973324,9847588,10.853842777712838,1.0,111.46455736502543,9.12125620182913,1.0,99.93153076867091,10.779310329576038,1.0,111.42503108593736,9.050766890145807,1.0,99.8760736469422,M1
