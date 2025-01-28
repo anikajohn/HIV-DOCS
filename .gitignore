@@ -1,0 +1,5 @@
+workflow/*._*
+workflow/slurm*
+workflow/.snakemake
+workflow/snake.err
+workflow/snake.out

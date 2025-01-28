@@ -3,7 +3,7 @@ samples: "samples.tsv"
 Perc_top_hits: 10 #top x% hits foreach read in diamond output
 e_threshold: 1e-3
 input_dir: <PROJECT_ROOT>
-result_dir: <PROJECT_ROOT>/results_test
+result_dir: <PROJECT_ROOT>/results_optimized
 scratch_dir: <SCRATCH_ROOT>
 reference_sequence: "<PROJECT_ROOT>/references/SubtypeB_HIV_seq.fasta"
 min_read_length: 50
