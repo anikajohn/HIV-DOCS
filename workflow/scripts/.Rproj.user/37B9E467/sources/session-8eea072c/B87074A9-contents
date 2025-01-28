@@ -1,0 +1,9 @@
+library(data.table)
+library(ggplot2)
+
+dt = fread("blast_zoomResults.csv")
+
+
+ggplot(dt[Library=="AmpliSeq"], aes(fill=Subtype, y=Count, x= Sample)) + 
+  geom_bar(position="stack", stat="identity")+
+  theme(axis.text.x = element_text(angle = 45,vjust = 1, hjust=1))
