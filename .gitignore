@@ -19,6 +19,8 @@ workflow/samples_files/outdated/
 workflow/scripts/
 
 visualisations/*.Rproj
+visualisations/kraken_formatting/.Rhistory
+visualisations/kraken_formatting/.Rapp.history
 visualisations/outdated/
 visualisations/kraken_formatting/outdated/
 visualisations/kraken_formatting/final_datasets/
