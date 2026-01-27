@@ -10,10 +10,11 @@ workflow/snake.out*
 workflow/*.log
 workflow/*.err
 workflow/*.out
+workflow/envs/smake/
 workflow/config_files/outdated/
 workflow/config_files/kraken2/V1/optimised/
 workflow/config_files/kraken2/V2/optimised/
-workflow/config_files/low_levells/V2/optimised/
+workflow/config_files/low_level/V2/optimised/
 workflow/samples_files/outdated/
 workflow/scripts/
 
