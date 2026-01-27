@@ -1,4 +1,4 @@
-name: blast
+name: pipeline
 channels:
   - conda-forge
   - bioconda
@@ -264,4 +264,4 @@ dependencies:
   - pip:
     - click==8.1.7
     - fasta-splitter==0.9.2
-prefix: /cluster/work/bewi/members/anjohn/miniconda3/envs/blast
+prefix: envs/pipeline
