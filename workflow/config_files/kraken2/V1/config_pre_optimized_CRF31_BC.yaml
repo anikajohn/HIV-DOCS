@@ -1,0 +1,18 @@
+Subtype: "CRF31_BC"
+Batch: "V1"
+samples: "samples_files/Protocol_V1/samples_CRF31_BC.tsv"
+input_dir: <PROJECT_ROOT>
+result_dir: <PROJECT_ROOT>/results_kranken2/results_pre_optimized_CRF31_BC
+scratch_dir: <SCRATCH_ROOT>
+reference_sequence: "<PROJECT_ROOT>/references/CRF31_BC/CRF31_BC_single.fasta"
+min_read_length: 50
+max_read_gc: 70
+min_read_qual_mean: 30
+kraken2_db: "<PROJECT_ROOT>/GitHub/workflow/standard_db"
+
+#parameters for blast zoom workflow
+blast_zoom: False
+# kingdom_to_zoom: Viruses
+# blast_db_zoom: <PROJECT_ROOT>/databases/HIV_subtypes_blast/HIV_subtypes.fasta
+
+
