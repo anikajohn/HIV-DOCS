@@ -1,12 +1,12 @@
 rule adaptor_trimming:
     input:
-        R1="{libary}/{subtype}/{sample}/R1.fastq.gz",
-        R2="{libary}/{subtype}/{sample}/R2.fastq.gz"
+        R1=f"{config['input_dir']}/{{libary}}/{{batch}}/{{subtype}}/{{sample}}/R1.fastq.gz",
+        R2=f"{config['input_dir']}/{{libary}}/{{batch}}/{{subtype}}/{{sample}}/R2.fastq.gz"
     output:
-        R1_trim="{result}/{libary}/{subtype}/{sample}/QC/R1.trimmed.fastq.gz",
-        R2_trim="{result}/{libary}/{subtype}/{sample}/QC/R2.trimmed.fastq.gz",
-        R1_un_trim="{result}/{libary}/{subtype}/{sample}/QC/R1_1un.trimmed.fastq.gz",
-        R2_un_trim="{result}/{libary}/{subtype}/{sample}/QC/R2_2un.trimmed.fastq.gz"
+        R1_trim="{result}/{libary}/{batch}/{subtype}/{sample}/QC/R1.trimmed.fastq.gz",
+        R2_trim="{result}/{libary}/{batch}/{subtype}/{sample}/QC/R2.trimmed.fastq.gz",
+        R1_un_trim="{result}/{libary}/{batch}/{subtype}/{sample}/QC/R1_1un.trimmed.fastq.gz",
+        R2_un_trim="{result}/{libary}/{batch}/{subtype}/{sample}/QC/R2_2un.trimmed.fastq.gz"
     conda:
         "../envs/pipeline.yml"
     params:
@@ -26,11 +26,11 @@ rule adaptor_trimming:
 
 rule filter_base_quality:
     input:
-        R1="{result}/{libary}/{subtype}/{sample}/QC/R1.trimmed.fastq.gz",
-        R2="{result}/{libary}/{subtype}/{sample}/QC/R2.trimmed.fastq.gz"
+        R1="{result}/{libary}/{batch}/{subtype}/{sample}/QC/R1.trimmed.fastq.gz",
+        R2="{result}/{libary}/{batch}/{subtype}/{sample}/QC/R2.trimmed.fastq.gz"
     output:
-        R1_filt="{result}/{libary}/{subtype}/{sample}/QC/good_reads_1.fastq.gz",
-        R2_filt="{result}/{libary}/{subtype}/{sample}/QC/good_reads_2.fastq.gz"
+        R1_filt="{result}/{libary}/{batch}/{subtype}/{sample}/QC/good_reads_1.fastq.gz",
+        R2_filt="{result}/{libary}/{batch}/{subtype}/{sample}/QC/good_reads_2.fastq.gz"
     conda:
         "../envs/pipeline.yml"
     params:
@@ -59,15 +59,15 @@ rule filter_base_quality:
 
 rule bwa_align:
     input:
-        R1="{result}/{libary}/{subtype}/{sample}/QC/good_reads_1.fastq.gz",
-        R2="{result}/{libary}/{subtype}/{sample}/QC/good_reads_2.fastq.gz",
+        R1="{result}/{libary}/{batch}/{subtype}/{sample}/QC/good_reads_1.fastq.gz",
+        R2="{result}/{libary}/{batch}/{subtype}/{sample}/QC/good_reads_2.fastq.gz",
         reference={config['reference_sequence']}
     output:
-        bam="{result}/{libary}/{subtype}/{sample}/alignment/REF_aln.bam"
+        bam="{result}/{libary}/{batch}/{subtype}/{sample}/alignment/REF_aln.bam"
     conda:
         "../envs/pipeline.yml"
     params:
-        temp="{result}/{libary}/{subtype}/{sample}/alignment/tmp_aln.bam",
+        temp="{result}/{libary}/{batch}/{subtype}/{sample}/alignment/tmp_aln.bam",
     shell:
         """
         bwa mem -t 2 {input.reference} {input.R1} {input.R2} | samtools sort -o {params.temp}
@@ -79,9 +79,9 @@ rule bwa_align:
     
 rule extract_unmappedReads:
     input:
-        bam="{result}/{libary}/{subtype}/{sample}/alignment/REF_aln.bam"
+        bam="{result}/{libary}/{batch}/{subtype}/{subtype}/{sample}/alignment/REF_aln.bam"
     output:
-        unmapped_mates="{result}/{libary}/{subtype}/{sample}/unmapped/unmapped_read_mates.fasta"
+        unmapped_mates="{result}/{libary}/{batch}/{subtype}/{subtype}/{sample}/unmapped/unmapped_read_mates.fasta"
     conda:
         "../envs/pipeline.yml"
     shell:
@@ -92,9 +92,9 @@ rule extract_unmappedReads:
 
 rule diamond:
     input:
-        unmapped_mates="{result}/{libary}/{subtype}/{sample}/unmapped/unmapped_read_mates.fasta"
+        unmapped_mates="{result}/{libary}/{batch}/{subtype}/{sample}/unmapped/unmapped_read_mates.fasta"
     output:
-        diamond_results="{result}/{libary}/{subtype}/{sample}/diamond/search_results_mates.tsv"
+        diamond_results="{result}/{libary}/{batch}/{subtype}/{sample}/diamond/search_results_mates.tsv"
     params:
         database=config['diamond_db'],
         perc_hits=config['Perc_top_hits'],
@@ -103,7 +103,7 @@ rule diamond:
         runtime=10000,
         mem_mb_per_cpu=4000   
     log:
-        "{result}/logs/blast/{libary}/{subtype}/{sample}.log"
+        "{result}/logs/blast/{libary}/{batch}/{subtype}/{sample}.log"
     conda:
         "../envs/pipeline.yml"
     threads: 64
@@ -111,7 +111,7 @@ rule diamond:
         """
         ./diamond blastx --threads {threads} \
         --query {input} --db {params.database} \
-        --outfmt 6 qseqid stitle evalue bitscore staxids sscinames sskingdoms \
+        --outfmt 6 qseqid sscinames sskingdoms \
         --out {output} \
         --index-chunks 1 \
         --block-size 24.0 \
@@ -121,13 +121,13 @@ rule diamond:
 
 rule extract_kingdom:
     input:
-        diamond_results="{config['scratch_dir']}/{config['result_dir']}/{libary}/{subtype}/{sample}/diamond/search_results_mates.tsv",
-        unmapped_mates="{config['result_dir']}/{libary}/{subtype}/{sample}/unmapped/unmapped_read_mates.fasta"
+        diamond_results="{config['scratch_dir']}/{config['result_dir']}/{libary}/{batch}/{subtype}/{sample}/diamond/search_results_mates.tsv",
+        unmapped_mates="{config['result_dir']}/{libary}/{batch}/{subtype}/{sample}/unmapped/unmapped_read_mates.fasta"
     output:
-        zoom_names=f"{config['result_dir']}/{{libary}}/{{subtype}}/{{sample}}/blast_zoom_{config['kingdom_to_zoom']}/names.txt",
-        zoom_fasta=f"{config['result_dir']}/{{libary}}/{{subtype}}/{{sample}}/blast_zoom_{config['kingdom_to_zoom']}/fasta.fa"
+        zoom_names=f"{config['result_dir']}/{{libary}}/{{batch}}/{{subtype}}/{{sample}}/blast_zoom_{config['kingdom_to_zoom']}/names.txt",
+        zoom_fasta=f"{config['result_dir']}/{{libary}}/{{batch}}/{{subtype}}/{{sample}}/blast_zoom_{config['kingdom_to_zoom']}/fasta.fa"
     log:
-        "logs/blast_euk/{libary}/{subtype}/{sample}.log"
+        "logs/blast_euk/{libary}/{batch}/{sample}.log"
     conda:
         "../envs/pipeline.yml"
     params:
@@ -142,9 +142,9 @@ rule extract_kingdom:
 
 rule blast_zoom:
     input:
-        zoom_fasta=f"{config['result_dir']}/{{libary}}/{{subtype}}/{{sample}}/blast_zoom_{config['kingdom_to_zoom']}/fasta.fa"
+        zoom_fasta=f"{config['result_dir']}/{{libary}}/{{batch}}/{{subtype}}/{{sample}}/blast_zoom_{config['kingdom_to_zoom']}/fasta.fa"
     output:
-        zoom_blast_results=f"{config['result_dir']}/{{libary}}/{{subtype}}/{{sample}}/blast_zoom_{config['kingdom_to_zoom']}/search_results_mates.tsv"
+        zoom_blast_results=f"{config['result_dir']}/{{libary}}/{{batch}}/{{subtype}}/{{sample}}/blast_zoom_{config['kingdom_to_zoom']}/search_results_mates.tsv"
     params:
         database=config['blast_db_zoom'],
         perc_hits=config['Perc_top_hits'],
@@ -168,14 +168,14 @@ rule blast_zoom:
 
 rule preprocessing_output_blast:
     input:
-        zoom_blast_results=f"{config['result_dir']}/{{libary}}/{{subtype}}/{{sample}}/blast_zoom_{config['kingdom_to_zoom']}/search_results_mates.tsv" 
+        zoom_blast_results=f"{config['result_dir']}/{{libary}}/{{batch}}/{{subtype}}/{{sample}}/blast_zoom_{config['kingdom_to_zoom']}/search_results_mates.tsv" 
     output:
-        blast_summary=f"{config['result_dir']}/{{libary}}/{{subtype}}/{{sample}}/blast_zoom_{config['kingdom_to_zoom']}/accession_summary.csv"
+        blast_summary=f"{config['result_dir']}/{{libary}}/{{batch}}/{{subtype}}/{{sample}}/blast_zoom_{config['kingdom_to_zoom']}/accession_summary.csv"
     resources:
         runtime=120,
         mem_mb_per_cpu=20000   
     log:
-        "logs/preprocessing/{libary}/{subtype}/{sample}.log"
+        "logs/preprocessing/{libary}/{batch}/{subtype}/{sample}.log"
     conda:
         "../envs/pipeline.yml"
     shell:
