@@ -106,7 +106,11 @@ rule samtools_depth:
         "../envs/pipeline.yml"
     shell:
         """
-        samtools depth {input.bam} > {output.depth}
+        REF_NAME=$(samtools view -H {input.bam} | grep '^@SQ' | head -n1 | awk '{{print $2}}' | cut -d: -f2)
+        REF_LEN=$(samtools view -H {input.bam} | grep '^@SQ' | head -n1 | awk '{{print $3}}' | cut -d: -f2)
+
+        #avoids problems with soft-clipped reads
+        samtools depth -r $REF_NAME:1-$REF_LEN {input.bam} > {output.depth}
         """
     
 rule extract_unmappedReads:
