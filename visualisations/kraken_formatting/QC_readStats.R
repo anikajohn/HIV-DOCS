@@ -9,13 +9,18 @@ setwd("/Users/anjohn/Desktop/euler/HIV/GitHub/visualisations/kraken_formatting")
 options(warn=-1)
 
 
-# subtype = "A"
-# protocol = list(FALSE,TRUE)
-# target = list(paste0("../../results_optimized_",subtype),
-#               paste0("../../results_pre_optimized_",subtype))
-
-
-
+#' QC Type Overview
+#'
+#' @param subtype Character string. HIV subtype identifier (e.g., "A", "B", "C", "F1", "G", "CRF01_AE", "CRF02_AG", "CRF31_BC")
+#' @param new_protocol List of logical values. Specifies which protocols to process. TRUE for V2 protocol, FALSE for V1 protocol. Default: list(TRUE, FALSE)
+#' @param input_dir Character string. Path to the directory containing the results folders. Default: "../../../results_kranken2/"
+#' @param match_file Logical or character string. Either FALSE (no matching filter) or path to a CSV file containing matching samples. Default: FALSE
+#' @param output_dir Character string. Path to the directory where output plots and data will be saved. Default: "./"
+#'
+#' @return NULL (invisibly). Generates and saves QC plots (GC content, gaps, ambiguous bases, read length) and CSV files to the specified output directory
+#' @export
+#'
+#' @examples
 QC_type_overview <-  function(subtype,
                               new_protocol = list(TRUE, FALSE),
                               input_dir = "../../../results_kranken2/",
@@ -314,17 +319,17 @@ QC_type_overview <-  function(subtype,
 
 
 subtypesComplete <- c(
-  # "A",
-  # "B",
-  # "C",
-  # "D",
-  # "F1",
-  # "G",
-  # "CRF01_AE",
-  # "CRF02_AG",
-  # "CRF31_BC",
+  "A",
+  "B",
+  "C",
+  "F1",
+  "G",
+  "CRF01_AE",
+  "CRF02_AG",
+  "CRF31_BC",
   "G_D_F1_C_CRF31"
 )
+
 
 
 lapply(subtypesComplete, 
