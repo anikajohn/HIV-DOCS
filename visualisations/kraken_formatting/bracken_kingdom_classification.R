@@ -18,6 +18,19 @@ options(warn=-1)
 # # )
 
 
+#' Kingdom Type Overview
+#'
+#' @param subtype Character string. HIV subtype identifier (e.g., "A", "B", "C", "F1", "G", "CRF01_AE", "CRF02_AG", "CRF31_BC")
+#' @param new_protocol List of logical values. Specifies which protocols to process. TRUE for V2 protocol, FALSE for V1 protocol. Default: list(TRUE, FALSE)
+#' @param input_dir Character string. Path to the directory containing the results folders. Default: "../../"
+#' @param match_file Logical or character string. Either FALSE (no matching filter) or path to a CSV file containing matching samples. Default: FALSE
+#' @param sample_file_dir Character string. Path to the directory containing sample number CSV files (e.g., "V1_SampleNumbers.csv", "V2_SampleNumbers.csv"). Default: "./"
+#' @param output_dir Character string. Path to the directory where output plots and data will be saved. Default: "./"
+#'
+#' @return NULL (invisibly). Generates and saves kingdom-level taxonomic classification plots (Eukaryota, Bacteria, Archaea, Viruses, HIV) and CSV files to the specified output directory
+#' @export
+#'
+#' @examples
 kingdom_type_overview <-  function(subtype,
                                    new_protocol = list(TRUE, FALSE),
                                    input_dir = "../../",
