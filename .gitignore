@@ -25,7 +25,10 @@ visualisations/outdated/
 visualisations/kraken_formatting/outdated/
 visualisations/kraken_formatting/final_datasets/
 
-
-.DS_Store
-.Rproj.user
-.RData
+**/.DS_Store
+**/*._*
+**/.DS_Store
+**/.Rproj.user
+**/.RData
+**/.Rhistory
+**/final_datasets/
