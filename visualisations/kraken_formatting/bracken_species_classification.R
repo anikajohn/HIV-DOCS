@@ -505,8 +505,7 @@ subtypesComplete <- c(
   "G",
   "CRF01_AE",
   "CRF02_AG",
-  "CRF31_BC",
-  "G_D_F1_C_CRF31"
+  "CRF31_BC"
 )
 
 
@@ -516,9 +515,16 @@ lapply(subtypesComplete,
        species_type_overview,
        new_protocol = list(TRUE,FALSE),
        input_dir = "../../../results_kranken2/",
-       match_file = "final_datasets/V1_vs_V2/protocols_matching_G_D_F1_C_CRF31.csv",
+       match_file = "final_datasets/V1_vs_V2/protocols_matching.csv",
        sample_file_dir = "final_datasets/V1_vs_V2/",
        output_dir = "final_datasets/V1_vs_V2/")
 
 
 
+lapply(subtypesComplete, 
+       species_type_overview,
+       new_protocol = list(TRUE,FALSE),
+       input_dir = "../../../results_kranken2/",
+       match_file = "final_datasets/V1_vs_V2/protocols_matching.csv",
+       sample_file_dir = "final_datasets/V1_vs_V2/",
+       output_dir = "<MANUSCRIPT_DIR>/V1_vs_V2/")
