@@ -159,7 +159,7 @@ read_type_overview <-  function(subtype,
         "C" = c(0, 2.5e7),
         "D" = c(0, 5.5e6),
         "CRF01_AE" = c(0, 3e7),
-        "CRF02_AG" = c(0, 4e7),
+        "CRF02_AG" = c(0, 5e7),
         "G" = c(0, 3e7),
         "F1" = c(0, 9e6),
         "CRF31_BC" = c(0, 4e6)
@@ -443,7 +443,7 @@ lapply(subtypesComplete,
 
 
 read_type_overview(
-  subtype = "F1",
+  subtype = "CRF02_AG",
   new_protocol = list(TRUE,FALSE),
   input_dir = "../../../results_kranken2/",
   match_file = "final_datasets/V1_vs_V2/protocols_matching.csv",

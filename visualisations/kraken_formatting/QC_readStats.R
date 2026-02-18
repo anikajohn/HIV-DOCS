@@ -338,6 +338,7 @@ lapply(subtypesComplete,
        match_file = "final_datasets/V1_vs_V2/protocols_matching.csv",
        output_dir = "final_datasets/V1_vs_V2/")
 
+
 lapply(subtypesComplete, 
        QC_type_overview,
        new_protocol = list(FALSE,TRUE),

@@ -2,7 +2,12 @@
 rule adaptor_trimming:
     input:
         R1=f"{config['input_dir']}/{{libary}}/{{batch}}/{{subtype}}/{{sample}}/R1.fastq.gz",
-        R2=f"{config['input_dir']}/{{libary}}/{{batch}}/{{subtype}}/{{sample}}/R2.fastq.gz"
+        R2=f"{config['input_dir']}/{{libary}}/{{batch}}/{{subtype}}/{{sample}}/R2.fastq.gz",
+        adapters=lambda wildcards: (
+            "TruSeq.fa" 
+            if wildcards.libary in ["InHouse", "Agilent", "Twist"] 
+            else "TruSeq_AmpliSeq.fa"
+        )
     output:
         R1_trim="{result}/{libary}/{batch}/{subtype}/{sample}/QC/R1.trimmed.fastq.gz",
         R2_trim="{result}/{libary}/{batch}/{subtype}/{sample}/QC/R2.trimmed.fastq.gz",
@@ -11,17 +16,16 @@ rule adaptor_trimming:
     conda:
         "../envs/pipeline.yml"
     resources:
-        runtime=500
-    params:
-    #TODO: needs to be adjustable in confing
-        adaptors_to_trim="ILLUMINACLIP:NexteraPE-PE.fa:2:40:15"
+        runtime=1000
     shell:
         """
+        #below is a work-around cause error with compiling
+        #export JAVA_TOOL_OPTIONS="-Djava.compiler=NONE"
         fastqc {input.R1} {input.R2}
         trimmomatic PE -threads 4 {input.R1} {input.R2} \
             {output.R1_trim} {output.R1_un_trim} \
             {output.R2_trim} {output.R2_un_trim} \
-            {params.adaptors_to_trim}
+            ILLUMINACLIP:{input.adapters}:2:40:15
 
         fastqc {output.R1_trim} {output.R2_trim}
         """
@@ -104,13 +108,15 @@ rule samtools_depth:
         depth="{result}/{libary}/{batch}/{subtype}/{sample}/alignment/basecnt.txt"
     conda:
         "../envs/pipeline.yml"
+    resources:
+        runtime=1000
     shell:
         """
         REF_NAME=$(samtools view -H {input.bam} | grep '^@SQ' | head -n1 | awk '{{print $2}}' | cut -d: -f2)
         REF_LEN=$(samtools view -H {input.bam} | grep '^@SQ' | head -n1 | awk '{{print $3}}' | cut -d: -f2)
 
         #avoids problems with soft-clipped reads
-        samtools depth -r $REF_NAME:1-$REF_LEN {input.bam} > {output.depth}
+        samtools depth -a -r $REF_NAME:1-$REF_LEN {input.bam} > {output.depth}
         """
     
 rule extract_unmappedReads:
@@ -293,6 +299,8 @@ rule qc_read_summary_stats:
         "{result}/logs/qc_read_summary_stats/{libary}/{batch}/{subtype}/{sample}.log"
     output:
         QC_stats="{result}/{libary}/{batch}/{subtype}/{sample}/qc_read_summary_stats.csv"
+    resources:
+        runtime=1000
     shell:
         r"""
         seqkit stats -a {input.rawReads_R1} \

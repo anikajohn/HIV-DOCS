@@ -5,11 +5,11 @@
 JOB_NAME="$1" #optimized_CRF01_AE
 PROTOCOL="$2" #kraken2/V2 
 
-# OPTIONAL_ARGS="$OPTIONAL_ARGS --forcerun bracken_species bracken_domain"
+# OPTIONAL_ARGS="$OPTIONAL_ARGS --forcerun samtools_depth"
 # OPTIONAL_ARGS="$OPTIONAL_ARGS --allowed-rules rule adaptor_trimming filter_base_quality qc_read_summary_stats read_summary_stats"
-OPTIONAL_ARGS="$OPTIONAL_ARGS --rerun-triggers mtime --rerun-incomplete"
+OPTIONAL_ARGS="$OPTIONAL_ARGS --rerun-triggers mtime"
 # OPTIONAL_ARGS="$OPTIONAL_ARGS -F"
-#OPTIONAL_ARGS="$OPTIONAL_ARGS --forcerun preprocessing_output"
+# OPTIONAL_ARGS="$OPTIONAL_ARGS --forcerun samtools_depth"
 # OPTIONAL_ARGS="$OPTIONAL_ARGS --rerun-incomplete"
 # OPTIONAL_ARGS="$OPTIONAL_ARGS --keep-incomplete"
 
@@ -32,8 +32,7 @@ fi
 
 sbatch \
   --job-name="${JOB_NAME}_${PROTOCOL}" \
-  --mail-type=END \
-  --mail-type=BEGIN \
+  --mail-type=END,BEGIN \
   --mem-per-cpu=1000 \
   --time=72:00:00 \
   --mail-user="user@example.com" \
