@@ -30,7 +30,7 @@ read_type_overview <-  function(subtype,
                                 output_dir = "./" ) {
  
   target = list(
-    # paste0(input_dir,"results_optimized_", subtype),
+    # paste0(input_dir,"results_optimized_", subtype)
     paste0(input_dir,"results_pre_optimized_", subtype)
   )
   
@@ -448,18 +448,47 @@ read_type_overview(
   input_dir = "../../../results_kranken2/",
   match_file = "final_datasets/V1_vs_V2/protocols_matching.csv",
   sample_file_dir = "final_datasets/V1_vs_V2/",
-  output_dir = "<MANUSCRIPT_DIR>/V1_vs_V2/")
+  output_dir = "final_datasets/V1_vs_V2/")
 
 
 
-# y_limits_dict <- list(
-#         A = c(0, 2e7),
-#         "B" = c(0, 2e7),
-#         "C" = c(0, 2e7),
-#         "CRF01_AE" = c(0, 3e7),
-#         "CRF02_AG" = c(0, 4e7),
-#         "G" = c(0, 3e7),
-#         "F1" = c(0, 8e6),
-#         "CRF31_BC" = c(0, 4e6)
-#       )
-# y_limits <- y_limits_dict[[A]]
+###RUNNING FOR LLV ######
+
+subtypesLLV <- c(
+  "A",
+  "B",
+  "CRF01_AE",
+  "CRF02_AG"
+)
+
+lapply(subtypesLLV, 
+       read_type_overview,
+       new_protocol = list(TRUE),
+       input_dir = "../../../results_LLV/",
+       match_file = FALSE,
+       sample_file_dir = "final_datasets/LLV/",
+       output_dir = "final_datasets/LLV/")
+
+
+# Combine all LLV data_aln_dist.csv files into one file
+llv_aln_files <- list.files(
+  "final_datasets/LLV/",
+  pattern = "^data_aln_dist\\.csv$",
+  full.names = TRUE,
+  recursive = TRUE
+)
+
+llv_aln_combined <- lapply(llv_aln_files, function(f) {
+  subtype <- sub(".*/plot_scripts_([^/]+)/.*", "\\1", f)
+  protocol <- sub(".*/single_ref/([^/]+)/.*", "\\1", f)
+  df <- read.csv(f)
+  df$subtype  <- subtype
+  df$protocol <- protocol
+  df
+}) |> bind_rows()
+
+write.csv(llv_aln_combined,
+          "final_datasets/LLV/overall/LLV_read_alignment.csv",
+          row.names = FALSE)
+
+print(paste0("Saved combined LLV read alignment to: final_datasets/LLV/overall/LLV_read_alignment.csv"))

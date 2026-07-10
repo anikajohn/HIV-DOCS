@@ -5,7 +5,7 @@ library(dplyr)
 library(RColorBrewer)
 library(stringr)
 
-setwd("<MOUNT_ROOT>/HIV/GitHub/visualisations/kraken_formatting/")
+setwd("<MOUNT_ROOT>/GitHub/visualisations/kraken_formatting/")
 options(warn=-1)
 
 
@@ -31,8 +31,8 @@ kingdom_type_overview <-  function(subtype,
                                    ) {
 
   target = list(
-    # paste0(input_dir,"results_optimized_", subtype),
-    paste0(input_dir,"results_pre_optimized_", subtype)
+    paste0(input_dir,"results_optimized_", subtype)
+    # paste0(input_dir,"results_pre_optimized_", subtype)
   )
   
   for (p in new_protocol) {
@@ -595,11 +595,11 @@ lapply(subtypesComplete ,
        output_dir = "<MANUSCRIPT_DIR>/V1_vs_V2/")
 
 
-# kingdom_type_overview(
-#   subtype = "D",
-#   new_protocol = list(TRUE,FALSE),
-#   input_dir = "../../../results_kranken2/",
-#   match_file = "final_datasets/V1_vs_V2/protocols_matching.csv",
-#   sample_file_dir = "final_datasets/V1_vs_V2/",
-#   output_dir = "<MANUSCRIPT_DIR>/V1_vs_V2/"
-# )
+kingdom_type_overview(
+  subtype = "CRF02_AG",
+  new_protocol = list(TRUE,FALSE),
+  input_dir = "../../../results_kranken2/",
+  match_file = "final_datasets/V1_vs_V2/protocols_matching.csv",
+  sample_file_dir = "final_datasets/V1_vs_V2/",
+  output_dir = "<MANUSCRIPT_DIR>/V1_vs_V2/"
+)
