@@ -3,16 +3,9 @@ Batch: "V2"
 samples: "samples_files/low_level_protocol/Protocol_V2/samples_B.tsv"
 input_dir: <PROJECT_ROOT>
 result_dir: <PROJECT_ROOT>/results_LLV/results_pre_optimized_B
-scratch_dir: <SCRATCH_ROOT>
 reference_sequence: "<PROJECT_ROOT>/references/B/B_single.fasta"
 min_read_length: 50
 max_read_gc: 70
 min_read_qual_mean: 30
 kraken2_db: "<PROJECT_ROOT>/GitHub/workflow/standard_db"
-
-#parameters for blast zoom workflow
-blast_zoom: False
-# kingdom_to_zoom: Viruses
-# blast_db_zoom: <PROJECT_ROOT>/databases/HIV_subtypes_blast/HIV_subtypes.fasta
-
 
