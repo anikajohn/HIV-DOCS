@@ -144,7 +144,7 @@ rule kraken2:
         database=config['kraken2_db'],
         temp_classifications="{result}/{libary}/{batch}/{subtype}/{sample}/kraken2/classifications.txt"
     conda:
-        "../envs/pipeline_update.yml"
+        "../envs/pipeline.yml"
     resources:
         runtime=10000,
         mem_mb_per_cpu=10000
@@ -177,7 +177,7 @@ rule bracken_domain:
         read_length=config.get('read_length', 150),
         threshold=config.get('bracken_threshold', 10)
     conda:
-        "../envs/pipeline_update.yml"
+        "../envs/pipeline.yml"
     resources:
         runtime=1000,
         mem_mb_per_cpu=4000
@@ -206,7 +206,7 @@ rule bracken_species:
         read_length=config.get('read_length', 150),
         threshold=config.get('bracken_threshold', 10)
     conda:
-        "../envs/pipeline_update.yml"
+        "../envs/pipeline.yml"
     resources:
         runtime=1000,
         mem_mb_per_cpu=4000
@@ -236,7 +236,7 @@ rule read_summary_stats:
         kraken2_results="{result}/{libary}/{batch}/{subtype}/{sample}/kraken2/classifications.txt.gz",
         unmapped_mates="{result}/{libary}/{batch}/{subtype}/{sample}/unmapped/unmapped_read_mates.fasta"
     conda:
-        "../envs/pipeline_update.yml"
+        "../envs/pipeline.yml"
     output:
         stats="{result}/{libary}/{batch}/{subtype}/{sample}/read_summary_stats.csv"
     params:
@@ -300,7 +300,7 @@ rule qc_read_summary_stats:
         R2_trim="{result}/{libary}/{batch}/{subtype}/{sample}/QC/R2.trimmed.fastq.gz",
         unmapped_mates="{result}/{libary}/{batch}/{subtype}/{sample}/unmapped/unmapped_read_mates.fasta"
     conda:
-        "../envs/pipeline_update.yml"
+        "../envs/pipeline.yml"
     log:
         "{result}/logs/qc_read_summary_stats/{libary}/{batch}/{subtype}/{sample}.log"
     output:

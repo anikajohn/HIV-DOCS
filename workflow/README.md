@@ -29,7 +29,7 @@ Naming convention: `config_<job_name>.yaml`, where `<job_name>` is what you pass
 
 ### 3. Running the pipeline
 
-Conda environments (`envs/pipeline.yml`, `envs/pipeline_update.yml`) are created and activated automatically per rule via Snakemake's `--use-conda` flag — no manual `conda activate` needed for the commands below.
+The conda environment (`envs/pipeline.yml`) is created and activated automatically per rule via Snakemake's `--use-conda` flag — no manual `conda activate` needed for the commands below.
 
 **Locally / dry run**, from the `workflow/` directory:
 
