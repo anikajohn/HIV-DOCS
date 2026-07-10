@@ -10,6 +10,8 @@ workflow/snake.out*
 workflow/*.log
 workflow/*.err
 workflow/*.out
+workflow/*.fastq.gz
+workflow/dryrun*.txt
 workflow/envs/smake/
 workflow/config_files/outdated/
 workflow/config_files/kraken2/V1/optimised/
@@ -24,6 +26,8 @@ visualisations/kraken_formatting/.Rapp.history
 visualisations/outdated/
 visualisations/kraken_formatting/outdated/
 visualisations/kraken_formatting/final_datasets/
+visualisations/kraken_formatting/*.csv
+visualisations/kraken_formatting/*.tsv
 
 **/.DS_Store
 **/*._*
