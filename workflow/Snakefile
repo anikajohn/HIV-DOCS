@@ -5,127 +5,102 @@ samples = pd.read_table(config["samples"]).set_index("sample", drop=False)
 libary_sample_pairs = list(zip(samples["lib"], samples.index))
 
 
-if config["blast_zoom"] == False:
-    kraken2_classifications=[
-        f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/kraken2/classifications.txt.gz"
-        for library, sample in libary_sample_pairs
-    ],
+kraken2_classifications=[
+    f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/kraken2/classifications.txt.gz"
+    for library, sample in libary_sample_pairs
+],
 
-    kraken2_reports=[
-        f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/kraken2/report.txt"
-        for library, sample in libary_sample_pairs
-    ],
+kraken2_reports=[
+    f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/kraken2/report.txt"
+    for library, sample in libary_sample_pairs
+],
 
-    read_stats=[
-        f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/read_summary_stats.csv"
-        for library, sample in libary_sample_pairs
-    ],
+read_stats=[
+    f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/read_summary_stats.csv"
+    for library, sample in libary_sample_pairs
+],
 
-    QC_read_stats=[
-        f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/qc_read_summary_stats.csv"
-        for library, sample in libary_sample_pairs
-    ],
+QC_read_stats=[
+    f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/qc_read_summary_stats.csv"
+    for library, sample in libary_sample_pairs
+],
 
-    depth_stats=[
-        f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/alignment/basecnt.txt"
-        for library, sample in libary_sample_pairs
-    ]
+depth_stats=[
+    f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/alignment/basecnt.txt"
+    for library, sample in libary_sample_pairs
+]
 
-    # Function to check if sample has sufficient classified reads for Bracken
-    def get_samples_with_sufficient_reads():
-        # Check if running with force flag - if so, include all samples
-        import sys
-        if '-F' in sys.argv or '--forceall' in sys.argv:
-            return libary_sample_pairs
-        
-        valid_samples = []
-        for library, sample in libary_sample_pairs:
-            report_file = f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/kraken2/report.txt"
-            try:
-                with open(report_file, 'r') as f:
-                    lines = f.readlines()
-                    if len(lines) <= 1:
-                        continue
-                    
-                    # Get total reads from first line (unclassified) + classified reads from root
-                    first_line = lines[0].strip().split('\t')
-                    unclassified_reads = int(first_line[1]) if len(first_line) >= 2 else 0
-                    
-                    # Find root line to get total classified reads
-                    classified_reads = 0
-                    for line in lines[1:]:  # Skip unclassified line
-                        parts = line.strip().split('\t')
-                        if len(parts) >= 5 and parts[3] == 'R' and parts[4] == '1':  # Root level
-                            classified_reads = int(parts[1])  # Total classified reads
-                            break
-                    
-                    total_reads = unclassified_reads + classified_reads
-                    classification_rate = classified_reads / total_reads if total_reads > 0 else 0
-                    
-                    if classification_rate > 0.02 and classified_reads >= 15:
-                        valid_samples.append((library, sample))
-                        
-            except FileNotFoundError:
-                valid_samples.append((library, sample))
-        return valid_samples
+# Function to check if sample has sufficient classified reads for Bracken
+def get_samples_with_sufficient_reads():
+    # Check if running with force flag - if so, include all samples
+    import sys
+    if '-F' in sys.argv or '--forceall' in sys.argv:
+        return libary_sample_pairs
 
-    # Get samples that have sufficient reads for Bracken
-    bracken_sample_pairs = get_samples_with_sufficient_reads()
+    valid_samples = []
+    for library, sample in libary_sample_pairs:
+        report_file = f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/kraken2/report.txt"
+        try:
+            with open(report_file, 'r') as f:
+                lines = f.readlines()
+                if len(lines) <= 1:
+                    continue
 
-    bracken_domain=[
-        f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/kraken2/bracken_domain.txt"
-        for library, sample in bracken_sample_pairs
-    ],
+                # Get total reads from first line (unclassified) + classified reads from root
+                first_line = lines[0].strip().split('\t')
+                unclassified_reads = int(first_line[1]) if len(first_line) >= 2 else 0
 
-    bracken_domain_reports=[
-        f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/kraken2/bracken_domain_report.txt"
-        for library, sample in bracken_sample_pairs
-    ],
+                # Find root line to get total classified reads
+                classified_reads = 0
+                for line in lines[1:]:  # Skip unclassified line
+                    parts = line.strip().split('\t')
+                    if len(parts) >= 5 and parts[3] == 'R' and parts[4] == '1':  # Root level
+                        classified_reads = int(parts[1])  # Total classified reads
+                        break
 
-    bracken_species=[
-        f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/kraken2/bracken_species.txt"
-        for library, sample in bracken_sample_pairs
-    ],
+                total_reads = unclassified_reads + classified_reads
+                classification_rate = classified_reads / total_reads if total_reads > 0 else 0
 
-    bracken_species_reports=[
-        f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/kraken2/bracken_species_report.txt"
-        for library, sample in bracken_sample_pairs
-    ]
+                if classification_rate > 0.02 and classified_reads >= 15:
+                    valid_samples.append((library, sample))
 
-    rule all:
-        input:
-            kraken2_classifications,
-            kraken2_reports,
-            read_stats,
-            QC_read_stats,
-            depth_stats,
-            bracken_domain,
-            bracken_domain_reports,
-            bracken_species,
-            bracken_species_reports
-    
-    include: "rules/standard.smk"
+        except FileNotFoundError:
+            valid_samples.append((library, sample))
+    return valid_samples
 
-    
+# Get samples that have sufficient reads for Bracken
+bracken_sample_pairs = get_samples_with_sufficient_reads()
 
-# if config["blast_zoom"] == True:
+bracken_domain=[
+    f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/kraken2/bracken_domain.txt"
+    for library, sample in bracken_sample_pairs
+],
 
-#     accesion=[
-#         f"{config['result_dir']}/{libary}/{config['Batch']}/{config['Subtype']}/{sample}/blast_zoom_{config['kingdom_to_zoom']}/accession_summary.csv"
-#         for libary, sample in libary_sample_pairs
-#     ],
-#     read_stats=[
-#         f"{config['result_dir']}/{libary}/{config['Batch']}/{config['Subtype']}/{sample}/read_summary_stats.csv"
-#         for libary, sample in libary_sample_pairs
-#     ],
+bracken_domain_reports=[
+    f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/kraken2/bracken_domain_report.txt"
+    for library, sample in bracken_sample_pairs
+],
 
-#     QC_read_stats=[
-#         f"{config['result_dir']}/{libary}/{config['Batch']}/{config['Subtype']}/{sample}/qc_read_summary_stats.csv"
-#         for libary, sample in libary_sample_pairs
-#     ]
+bracken_species=[
+    f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/kraken2/bracken_species.txt"
+    for library, sample in bracken_sample_pairs
+],
 
-#     rule all:
-#         input:
-#             accesion
-    
-#     include: "rules/blast_zoom.smk"
+bracken_species_reports=[
+    f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/kraken2/bracken_species_report.txt"
+    for library, sample in bracken_sample_pairs
+]
+
+rule all:
+    input:
+        kraken2_classifications,
+        kraken2_reports,
+        read_stats,
+        QC_read_stats,
+        depth_stats,
+        bracken_domain,
+        bracken_domain_reports,
+        bracken_species,
+        bracken_species_reports
+
+include: "rules/standard.smk"
