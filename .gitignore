@@ -34,6 +34,7 @@ visualisations/kraken_formatting/outdated/
 visualisations/kraken_formatting/final_datasets/
 visualisations/kraken_formatting/*.csv
 visualisations/kraken_formatting/*.tsv
+visualisations/kraken_formatting/DataPrep_and_ANOVA.R
 
 **/.DS_Store
 **/*._*
