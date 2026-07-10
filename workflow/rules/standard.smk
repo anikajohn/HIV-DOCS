@@ -89,7 +89,9 @@ rule bwa_align:
     conda:
         "../envs/pipeline.yml"
     params:
-        temp="{result}/{libary}/{batch}/{subtype}/{sample}/alignment/tmp_aln.bam",
+        temp="{result}/{libary}/{batch}/{subtype}/{sample}/alignment/tmp_aln.bam"
+    resources:
+        runtime=6000
     shell:
         """
         #TODO: indexing should probs individual rule
@@ -109,7 +111,7 @@ rule samtools_depth:
     conda:
         "../envs/pipeline.yml"
     resources:
-        runtime=1000
+        runtime=5000
     shell:
         """
         REF_NAME=$(samtools view -H {input.bam} | grep '^@SQ' | head -n1 | awk '{{print $2}}' | cut -d: -f2)
