@@ -2,14 +2,46 @@
 
 ### 1. Sample file
 
+A TSV with three columns: `sample`, `subtype`, `lib`. `lib` determines which adapter file is used for trimming (see top-level `README.md`) and must be one of `InHouse`, `Agilent`, `Twist`, `AmpliSeq`.
+
+Sample sheets live under:
+- `samples_files/<Protocol_V1|V2>/samples_<Subtype>.tsv` for the standard kraken2 classification pipeline
+- `samples_files/low_level_protocol/<Protocol_V2>/samples_<Subtype>.tsv` for the low viral load (LLV) variant
+
 ### 2. Config file
 
-### 3. Running the pipeline 
+A YAML file (see the top-level `README.md` for the full list of required keys), stored under:
+- `config_files/kraken2/V1/` or `config_files/kraken2/V2/` for the standard pipeline
+- `config_files/low_level/V2/` for the LLV variant
 
+Naming convention: `config_<job_name>.yaml`, where `<job_name>` is what you pass to `run_pipeline.sh` (see below).
 
-snakemake --dryrun --rerun-triggers mtime --rerun-incomplete  --configfile config_files/config_pre_optimized_B_newProtocol_2.yaml
+### 3. Running the pipeline
 
+Conda environments (`envs/pipeline.yml`, `envs/pipeline_update.yml`) are created and activated automatically per rule via Snakemake's `--use-conda` flag — no manual `conda activate` needed for the commands below.
 
-Conda activate blast
-bash run_pipeline.sh pre_optimized_B_newProtocol_2
+**Locally / dry run**, from the `workflow/` directory:
 
+```bash
+snakemake --dryrun --rerun-triggers mtime --rerun-incomplete \
+  --configfile config_files/kraken2/V1/config_pre_optimized_A.yaml
+```
+
+Drop `--dryrun` and add `--use-conda --cores <N>` to actually execute.
+
+**On the cluster (SLURM/Euler)**, use the `run_pipeline.sh` wrapper:
+
+```bash
+bash run_pipeline.sh <job_name> <protocol_dir> [extra snakemake args]
+
+# e.g.
+bash run_pipeline.sh pre_optimized_A kraken2/V1
+```
+
+`<job_name>` + `<protocol_dir>` are combined into `config_files/<protocol_dir>/config_<job_name>.yaml`. This submits a single `sbatch` job that wraps `snakemake --profile profile_simple/ --use-conda --cores 200 ...`, which then dispatches each rule as its own SLURM job via `profile_simple/config.yaml` (executor: `slurm`, default `mem_mb_per_cpu: 20000`, up to 200 concurrent jobs, 3 retries). Logs go to `snake.out_<job_name>_<protocol_dir>` / `snake.err_<job_name>_<protocol_dir>` in `workflow/`.
+
+Per-rule `resources: runtime=...` values in `rules/standard.smk` are tuned individually; if a rule times out on larger samples, bump its `runtime` there rather than the SLURM job's overall `--time`.
+
+### Legacy / unused code
+
+`rules/blast_zoom.smk`, `rules/standard_diamond.smk`, and `rules/original/` implement an older diamond/BLAST-based classification approach that's no longer part of the active pipeline (only `rules/standard.smk` is included by the `Snakefile`). They're kept on disk for reference but are gitignored, not part of this repo's history going forward.
