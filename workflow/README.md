@@ -1,5 +1,16 @@
 # Running the pipeline
 
+### 0. Kraken2 database
+
+The `kraken2_db` config key must point to a local copy of the pre-built Kraken2 "Standard" database — it is **not** included in this repo (it's ~100GB uncompressed) and must be downloaded once before running the pipeline:
+
+```bash
+mkdir -p standard_db && cd standard_db
+sbatch ../download_kraken2_db.sbatch
+```
+
+This fetches and extracts `k2_standard_20250714.tar.gz` from `genome-idx.s3.amazonaws.com`. Point `kraken2_db` in your config file at the resulting directory.
+
 ### 1. Sample file
 
 A TSV with three columns: `sample`, `subtype`, `lib`. `lib` determines which adapter file is used for trimming (see top-level `README.md`) and must be one of `InHouse`, `Agilent`, `Twist`, `AmpliSeq`.
