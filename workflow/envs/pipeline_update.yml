@@ -27,15 +27,16 @@ dependencies:
   - blast=2.15.0=pl5321h6f7f691_1
   - bleach=6.2.0=pyh29332c3_4
   - bleach-with-css=6.2.0=h82add2a_4
+  - bracken=3.1=h9948957_0
   - brotli-python=1.1.0=py312h30efb56_1
   - bwa=0.7.18=he4a0461_0
   - bzip2=1.0.8=hd590300_5
   - c-ares=1.32.0=h4ab18f5_0
-  - ca-certificates=2025.8.3=hbd8a1cb_0
+  - ca-certificates=2026.2.25=hbd8a1cb_0
   - cached-property=1.5.2=hd8ed1ab_1
   - cached_property=1.5.2=pyha770c72_1
   - cairo=1.16.0=h6cf1ce9_1008
-  - certifi=2025.8.3=pyhd8ed1ab_0
+  - certifi=2026.2.25=pyhd8ed1ab_0
   - cffi=1.16.0=py312hf06ca03_0
   - charset-normalizer=3.3.2=pyhd8ed1ab_0
   - clustalo=1.2.4=h503566f_9
@@ -76,12 +77,14 @@ dependencies:
   - fqdn=1.5.1=pyhd8ed1ab_1
   - freetype=2.12.1=h267a509_2
   - fribidi=1.0.10=h36c2ea0_0
+  - gawk=5.3.1=hcd3d067_0
   - gdk-pixbuf=2.42.6=h04a7f16_0
   - gettext=0.22.5=h59595ed_2
   - gettext-tools=0.22.5=h59595ed_2
   - giflib=5.2.2=hd590300_0
   - gitdb=4.0.11=pyhd8ed1ab_0
   - gitpython=3.1.43=pyhd8ed1ab_0
+  - gmp=6.3.0=hac33072_2
   - graphite2=1.3.13=h59595ed_1003
   - graphviz=2.49.0=h85b4f2f_0
   - gtk2=2.24.33=h539f30e_1
@@ -128,6 +131,7 @@ dependencies:
   - jupyterlab_server=2.27.3=pyhd8ed1ab_1
   - jupyterlab_widgets=3.0.15=pyhd8ed1ab_0
   - keyutils=1.6.1=h166bdaf_0
+  - kraken2=2.1.3=pl5321hdcf5f25_3
   - krb5=1.21.3=h659f571_0
   - lcms2=2.12=hddcbb42_0
   - ld_impl_linux-64=2.40=hf3520f5_7
@@ -178,11 +182,13 @@ dependencies:
   - libxml2=2.9.12=h72842e0_0
   - libzlib=1.2.13=h4ab18f5_6
   - logmuse=0.2.6=pyh8c360ce_0
+  - mafft=7.525=h031d066_1
   - markdown-it-py=3.0.0=pyhd8ed1ab_0
   - markupsafe=2.1.5=py312h98912ed_0
   - matplotlib-inline=0.1.7=pyhd8ed1ab_1
   - mdurl=0.1.2=pyhd8ed1ab_0
   - mistune=3.1.3=pyh29332c3_0
+  - mpfr=4.2.2=he0a73b1_0
   - nbclient=0.10.2=pyhd8ed1ab_0
   - nbconvert-core=7.16.6=pyh29332c3_0
   - nbformat=5.10.4=pyhd8ed1ab_0
@@ -193,7 +199,7 @@ dependencies:
   - notebook-shim=0.2.4=pyhd8ed1ab_1
   - numpy=2.0.0=py312h22e1c76_0
   - openjdk=11.0.1=h516909a_1016
-  - openssl=3.5.2=h26f9b46_0
+  - openssl=3.6.1=h35e630c_1
   - overrides=7.7.0=pyhd8ed1ab_1
   - packaging=24.1=pyhd8ed1ab_0
   - pandas=2.2.2=py312h1d6d2e6_1
@@ -237,6 +243,7 @@ dependencies:
   - plac=1.4.3=pyhd8ed1ab_0
   - platformdirs=4.2.2=pyhd8ed1ab_0
   - pluggy=1.5.0=pyhd8ed1ab_0
+  - popt=1.16=1
   - prinseq=0.20.4=hdfd78af_5
   - prometheus_client=0.21.1=pyhd8ed1ab_0
   - prompt-toolkit=3.0.51=pyha770c72_0
@@ -270,6 +277,7 @@ dependencies:
   - rfc3986-validator=0.1.1=pyh9f0ad1d_0
   - rich=13.7.1=pyhd8ed1ab_0
   - rpds-py=0.19.0=py312hf008fa9_0
+  - rsync=3.1.3=h1245774_1003
   - samtools=1.20=h50ea8bc_1
   - send2trash=1.8.3=pyh0d859eb_1
   - seqkit=2.10.0=he881be0_1
@@ -292,6 +300,7 @@ dependencies:
   - stack_data=0.6.3=pyhd8ed1ab_1
   - stopit=1.1.2=py_0
   - tabulate=0.9.0=pyhd8ed1ab_1
+  - tar=1.34=hb2e2bae_1
   - terminado=0.18.1=pyh0d859eb_0
   - throttler=1.2.2=pyhd8ed1ab_0
   - tinycss2=1.4.0=pyhd8ed1ab_0

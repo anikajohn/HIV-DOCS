@@ -143,9 +143,11 @@ rule kraken2:
     params:
         database=config['kraken2_db'],
         temp_classifications="{result}/{libary}/{batch}/{subtype}/{sample}/kraken2/classifications.txt"
+    conda:
+        "../envs/pipeline_update.yml"
     resources:
         runtime=10000,
-        mem_mb_per_cpu=10000   
+        mem_mb_per_cpu=10000
     log:
         "{result}/logs/kraken2/{libary}/{batch}/{subtype}/{sample}.log"
     threads: 64
@@ -164,8 +166,6 @@ rule kraken2:
         ) &> {log}
         """
 
-#TODO: add bracken to environment later.
-
 rule bracken_domain:
     input:
         kraken2_report="{result}/{libary}/{batch}/{subtype}/{sample}/kraken2/report.txt"
@@ -176,6 +176,8 @@ rule bracken_domain:
         database=config['kraken2_db'],
         read_length=config.get('read_length', 150),
         threshold=config.get('bracken_threshold', 10)
+    conda:
+        "../envs/pipeline_update.yml"
     resources:
         runtime=1000,
         mem_mb_per_cpu=4000
@@ -203,6 +205,8 @@ rule bracken_species:
         database=config['kraken2_db'],
         read_length=config.get('read_length', 150),
         threshold=config.get('bracken_threshold', 10)
+    conda:
+        "../envs/pipeline_update.yml"
     resources:
         runtime=1000,
         mem_mb_per_cpu=4000
