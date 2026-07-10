@@ -6,7 +6,7 @@ This snakemake pipeline was developed to classify unaligned reads in clinical (H
   
 Paired-end reads are pre-processed, which includes:
 - **Quality assessment**: FastQC (version 0.12.1) generates quality reports for both raw and processed reads
-- **Adaptor trimming**: Trimmomatic (paired-end mode) trims NexteraPE adaptors using the parameters `ILLUMINACLIP:NexteraPE-PE.fa:2:40:15`
+- **Adaptor trimming**: Trimmomatic (paired-end mode) trims adaptors using `ILLUMINACLIP:<adapters>:2:40:15`, where `<adapters>` is chosen automatically from the sample sheet's `lib` column: `TruSeq.fa` for `InHouse`/`Agilent`/`Twist` libraries, `TruSeq_AmpliSeq.fa` otherwise (e.g. `AmpliSeq`)
 - **Base quality filtering**: PRINSEQ-lite filters reads based on:
   - Minimum read length (`min_read_length`)
   - Maximum GC content (`max_read_gc`)
@@ -25,11 +25,17 @@ Unaligned reads are subjected to taxonomic classification using:
   - Domain-level classifications (`bracken_domain`)
   - Species-level classifications (`bracken_species`)
 
+  Samples with too few classified reads (classification rate ≤2%, or fewer than 15 classified reads) are skipped for Bracken by default. Pass `-F`/`--forceall` to Snakemake to run Bracken on all samples regardless.
+
 ## Configuration
 
 The pipeline requires a configuration file (YAML format) with the following parameters:
 
+- `Subtype`: HIV subtype/variant being processed (e.g. `A`, `CRF02_AG`)
+- `Batch`: Library prep protocol version (e.g. `V1`, `V2`)
+- `samples`: Path to the sample sheet (TSV, see `workflow/README.md`)
 - `input_dir`: Directory containing input FASTQ files
+- `result_dir`: Directory results are written to
 - `reference_sequence`: Path to the reference genome fasta file
 - `kraken2_db`: Path to the Kraken2 database
 - `min_read_length`: Minimum read length threshold for quality filtering
@@ -37,6 +43,8 @@ The pipeline requires a configuration file (YAML format) with the following para
 - `min_read_qual_mean`: Minimum mean quality score for reads
 - `read_length`: Read length for Bracken estimation (default: 150)
 - `bracken_threshold`: Minimum number of reads for Bracken (default: 10)
+
+Example configs are organized by protocol under `workflow/config_files/`: `kraken2/` for the standard classification pipeline, `low_level/` for the low viral load (LLV) variant, each further split by library prep version (`V1`, `V2`).
 
 ## Running the pipeline
 
