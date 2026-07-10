@@ -22,6 +22,9 @@ workflow/scripts/
 workflow/rules/blast_zoom.smk
 workflow/rules/standard_diamond.smk
 workflow/rules/original/
+workflow/download_core_db.sbatch
+workflow/compressing.sbatch
+workflow/start_pipelines.sh
 
 visualisations/*.Rproj
 visualisations/kraken_formatting/.Rhistory
