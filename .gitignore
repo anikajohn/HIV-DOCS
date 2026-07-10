@@ -19,6 +19,9 @@ workflow/config_files/kraken2/V2/optimised/
 workflow/config_files/low_level/V2/optimised/
 workflow/samples_files/outdated/
 workflow/scripts/
+workflow/rules/blast_zoom.smk
+workflow/rules/standard_diamond.smk
+workflow/rules/original/
 
 visualisations/*.Rproj
 visualisations/kraken_formatting/.Rhistory
