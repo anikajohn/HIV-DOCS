@@ -5,7 +5,7 @@ library(dplyr)
 library(stringr)
 
 
-setwd("<MOUNT_ROOT>/HIV/GitHub/visualisations/kraken_formatting")
+setwd(Sys.getenv("HIV_REPO_DIR"))
 options(warn=-1)
 
 
@@ -94,7 +94,7 @@ QC_type_overview <-  function(subtype,
       
       files_fixed <- vapply(files, function(f) {
         t <- Sys.readlink(f)
-        prefix <- "<PROJECT_ROOT>"
+        prefix <- Sys.getenv("HIV_CLUSTER_ROOT")
         if (!is.na(t) && nzchar(t) && grepl(prefix, t, fixed = TRUE)) {
           rel <- sub(prefix, "../../..", t, fixed = TRUE)
           if (file.exists(rel)) return(rel)
@@ -322,20 +322,26 @@ subtypesComplete <- c(
   "A",
   "B",
   "C",
+  "D",
   "F1",
   "G",
   "CRF01_AE",
   "CRF02_AG",
-  "CRF31_BC",
-  "G_D_F1_C_CRF31"
+  "CRF31_BC"
 )
-
 
 
 lapply(subtypesComplete, 
        QC_type_overview,
        new_protocol = list(FALSE,TRUE),
        input_dir = "../../../results_kranken2/",
-       match_file = "final_datasets/V1_vs_V2/protocols_matching_G_D_F1_C_CRF31.csv",
+       match_file = "final_datasets/V1_vs_V2/protocols_matching.csv",
        output_dir = "final_datasets/V1_vs_V2/")
 
+
+lapply(subtypesComplete, 
+       QC_type_overview,
+       new_protocol = list(FALSE,TRUE),
+       input_dir = "../../../results_kranken2/",
+       match_file = "final_datasets/V1_vs_V2/protocols_matching.csv",
+       output_dir = paste0(Sys.getenv("HIV_MANUSCRIPT_DIR"), "/V1_vs_V2/"))

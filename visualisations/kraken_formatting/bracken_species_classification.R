@@ -5,7 +5,7 @@ library(dplyr)
 library(RColorBrewer)
 library(stringr)
 
-setwd("<MOUNT_ROOT>/HIV/GitHub/visualisations/kraken_formatting/")
+setwd(Sys.getenv("HIV_REPO_DIR"))
 options(warn=-1)
 
 #' Species Type Overview
@@ -29,8 +29,8 @@ species_type_overview <-  function(subtype,
                                    output_dir = "./") {
   
   target = list(
-    # paste0(input_dir,"results_optimized_", subtype),
-    paste0(input_dir,"results_pre_optimized_", subtype)
+    paste0(input_dir,"results_optimized_", subtype)
+    # paste0(input_dir,"results_pre_optimized_", subtype)
   )
   
   for (p in new_protocol) {
@@ -94,7 +94,7 @@ species_type_overview <-  function(subtype,
 
       files_fixed <- vapply(files, function(f) {
         t <- Sys.readlink(f)
-        prefix <- "<PROJECT_ROOT>"
+        prefix <- Sys.getenv("HIV_CLUSTER_ROOT")
         if (!is.na(t) && nzchar(t) && grepl(prefix, t, fixed = TRUE)) {
           rel <- sub(prefix, "../../..", t, fixed = TRUE)
           if (file.exists(rel)) return(rel)
@@ -354,13 +354,13 @@ species_type_overview <-  function(subtype,
         facet_wrap(vars(library),scales = "free") +
         ylab("Number of Reads")+
         # ggtitle("Hit distribution of unmapped reads")+
-        theme(plot.title = element_text(size=14),
-              legend.title=element_blank(),
-              legend.text=element_text(size=12),
-              legend.position = "bottom",
-              axis.title.x = element_blank(),
-              panel.spacing = unit(1, "lines"),
-              plot.margin = margin(l = 10, r = 10, t = 10))
+          theme(plot.title = element_text(size=14),
+            legend.title=element_blank(),
+            legend.text=element_text(size=12),
+            legend.position = "bottom",
+            axis.title.x = element_blank(),
+            panel.spacing = unit(1, "lines"),
+            plot.margin = margin(t = 30, r = 40, b = 60, l = 40))
       
       species_bySamp
       
@@ -379,16 +379,16 @@ species_type_overview <-  function(subtype,
         facet_wrap(vars(library),scales = "free") +
         ylab("Proportion of Reads")+
         # ggtitle("Hit distribution of unmapped reads")+
-        theme(plot.title = element_text(size=14),
-              legend.title=element_blank(),
-              legend.text=element_text(size=12),
-              legend.position = "bottom",
-              axis.text.y = element_blank(),
-              axis.ticks.y = element_blank(),
-              axis.title.x = element_blank(),
-              axis.title.y = element_blank(),
-              panel.spacing = unit(1, "lines"),
-              plot.margin = margin(l = 10, r = 10, t = 10))
+          theme(plot.title = element_text(size=14),
+            legend.title=element_blank(),
+            legend.text=element_text(size=12),
+            legend.position = "bottom",
+            axis.text.y = element_blank(),
+            axis.ticks.y = element_blank(),
+            axis.title.x = element_blank(),
+            axis.title.y = element_blank(),
+            panel.spacing = unit(1, "lines"),
+            plot.margin = margin(t = 30, r = 40, b = 60, l = 40))
       
       species_bySamp_realtive
       
@@ -407,16 +407,16 @@ species_type_overview <-  function(subtype,
         ylab("Number of Reads")+
         scale_fill_manual(values=colors)+
         # ggtitle("Hit distribution of unmapped reads")+
-        theme(plot.title = element_text(size=14),
-              legend.title=element_blank(),
-              legend.text=element_text(size=12),
-              legend.position = "bottom",
-              axis.text.y = element_blank(),
-              axis.ticks.y = element_blank(),
-              axis.title.x = element_blank(),
-              axis.title.y = element_blank(),
-              panel.spacing = unit(1, "lines"),
-              plot.margin = margin(l = 10, r = 10, t = 10))
+          theme(plot.title = element_text(size=14),
+            legend.title=element_blank(),
+            legend.text=element_text(size=12),
+            legend.position = "bottom",
+            axis.text.y = element_blank(),
+            axis.ticks.y = element_blank(),
+            axis.title.x = element_blank(),
+            axis.title.y = element_blank(),
+            panel.spacing = unit(1, "lines"),
+            plot.margin = margin(t = 30, r = 40, b = 60, l = 40))
       
       species_byLib_realtive
       
@@ -435,13 +435,13 @@ species_type_overview <-  function(subtype,
         scale_y_continuous(labels = scales::scientific)+
         ylab("Number of Reads")+
         # ggtitle("Hit distribution of unmapped reads")+
-        theme(plot.title = element_text(size=14),
-              legend.title=element_blank(),
-              legend.text=element_text(size=12),
-              legend.position = "bottom",
-              axis.title.x = element_blank(),
-              panel.spacing = unit(1, "lines"),
-              plot.margin = margin(l = 10, r = 10, t = 10))
+          theme(plot.title = element_text(size=14),
+            legend.title=element_blank(),
+            legend.text=element_text(size=12),
+            legend.position = "bottom",
+            axis.title.x = element_blank(),
+            panel.spacing = unit(1, "lines"),
+            plot.margin = margin(t = 30, r = 40, b = 60, l = 40))
       
       species_byLib
       
@@ -453,26 +453,26 @@ species_type_overview <-  function(subtype,
             
       ggsave(paste0(out_dir,"species_bySamp.png"),
              species_bySamp,
-             width=8,
-             height=4,
+             width=15,
+             height=8,
              dpi=300)
       
       ggsave(paste0(out_dir,"species_bySamp_realtive.png"),
              species_bySamp_realtive,
-             width=8,
-             height=4,
+             width=15,
+             height=8,
              dpi=300)
       
       ggsave(paste0(out_dir,"species_byLib_realtive.png"),
              species_byLib_realtive,
-             width=8,
-             height=4,
+             width=15,
+             height=8,
              dpi=300)
       
       ggsave(paste0(out_dir,"species_byLib.png"),
              species_byLib,
-             width=8,
-             height=4,
+             width=15,
+             height=8,
              dpi=300)
       
       print(paste0(out_dir,"species_byLib.png"))
@@ -503,10 +503,10 @@ subtypesComplete <- c(
   "C",
   "F1",
   "G",
+  "D",
   "CRF01_AE",
   "CRF02_AG",
-  "CRF31_BC",
-  "G_D_F1_C_CRF31"
+  "CRF31_BC"
 )
 
 
@@ -516,9 +516,24 @@ lapply(subtypesComplete,
        species_type_overview,
        new_protocol = list(TRUE,FALSE),
        input_dir = "../../../results_kranken2/",
-       match_file = "final_datasets/V1_vs_V2/protocols_matching_G_D_F1_C_CRF31.csv",
+       match_file = "final_datasets/V1_vs_V2/protocols_matching.csv",
        sample_file_dir = "final_datasets/V1_vs_V2/",
        output_dir = "final_datasets/V1_vs_V2/")
 
 
 
+lapply(subtypesComplete, 
+       species_type_overview,
+       new_protocol = list(TRUE,FALSE),
+       input_dir = "../../../results_kranken2/",
+       match_file = "final_datasets/V1_vs_V2/protocols_matching.csv",
+       sample_file_dir = "final_datasets/V1_vs_V2/",
+       output_dir = paste0(Sys.getenv("HIV_MANUSCRIPT_DIR"), "/V1_vs_V2/"))
+
+species_type_overview(
+       subtype = "CRF02_AG",
+       new_protocol = list(TRUE,FALSE),
+       input_dir = "../../../results_kranken2/",
+       match_file = "final_datasets/V1_vs_V2/protocols_matching.csv",
+       sample_file_dir = "final_datasets/V1_vs_V2/",
+       output_dir = paste0(Sys.getenv("HIV_MANUSCRIPT_DIR"), "/V1_vs_V2/"))

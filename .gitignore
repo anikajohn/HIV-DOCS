@@ -10,6 +10,8 @@ workflow/snake.out*
 workflow/*.log
 workflow/*.err
 workflow/*.out
+workflow/*.fastq.gz
+workflow/dryrun*.txt
 workflow/envs/smake/
 workflow/config_files/outdated/
 workflow/config_files/kraken2/V1/optimised/
@@ -17,6 +19,12 @@ workflow/config_files/kraken2/V2/optimised/
 workflow/config_files/low_level/V2/optimised/
 workflow/samples_files/outdated/
 workflow/scripts/
+workflow/rules/blast_zoom.smk
+workflow/rules/standard_diamond.smk
+workflow/rules/original/
+workflow/download_core_db.sbatch
+workflow/compressing.sbatch
+workflow/start_pipelines.sh
 
 visualisations/*.Rproj
 visualisations/kraken_formatting/.Rhistory
@@ -24,6 +32,9 @@ visualisations/kraken_formatting/.Rapp.history
 visualisations/outdated/
 visualisations/kraken_formatting/outdated/
 visualisations/kraken_formatting/final_datasets/
+visualisations/kraken_formatting/*.csv
+visualisations/kraken_formatting/*.tsv
+visualisations/kraken_formatting/DataPrep_and_ANOVA.R
 
 **/.DS_Store
 **/*._*
@@ -32,3 +43,8 @@ visualisations/kraken_formatting/final_datasets/
 **/.RData
 **/.Rhistory
 **/final_datasets/
+
+# Local machine-specific path configuration (see .env.example / .Renviron.example)
+workflow/.env
+visualisations/kraken_formatting/.Renviron
+visualisations/kraken_formatting/.env

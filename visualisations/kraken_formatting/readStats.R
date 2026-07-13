@@ -5,7 +5,7 @@ library(dplyr)
 library(stringr)
 
 
-setwd("<MOUNT_ROOT>/HIV/GitHub/visualisations/kraken_formatting/")
+setwd(Sys.getenv("HIV_REPO_DIR"))
 options(warn=-1)
 
 
@@ -30,7 +30,7 @@ read_type_overview <-  function(subtype,
                                 output_dir = "./" ) {
  
   target = list(
-    # paste0(input_dir,"results_optimized_", subtype),
+    # paste0(input_dir,"results_optimized_", subtype)
     paste0(input_dir,"results_pre_optimized_", subtype)
   )
   
@@ -82,7 +82,7 @@ read_type_overview <-  function(subtype,
         
         matches = read.csv(match_file)
         matches = c(matches$seq_sample_V1,matches$seq_sample_V2)
-        
+
         files = files[sapply(files, 
                              function(x) any(sapply(matches, 
                                                     function(y) grepl(y, x))))]
@@ -94,7 +94,7 @@ read_type_overview <-  function(subtype,
 
       files_fixed <- vapply(files, function(f) {
         t <- Sys.readlink(f)
-        prefix <- "<PROJECT_ROOT>"
+        prefix <- Sys.getenv("HIV_CLUSTER_ROOT")
         if (!is.na(t) && nzchar(t) && grepl(prefix, t, fixed = TRUE)) {
           rel <- sub(prefix, "../../..", t, fixed = TRUE)
           if (file.exists(rel)) return(rel)
@@ -152,28 +152,39 @@ read_type_overview <-  function(subtype,
                                   levels = unique(Read_kind[order(perc)])))
       
       
+      # Set y-axis limits using a named list (dictionary)
+      y_limits_dict <- list(
+        "A" = c(0, 2e7),
+        "B" = c(0, 2.5e7),
+        "C" = c(0, 2.5e7),
+        "D" = c(0, 5.5e6),
+        "CRF01_AE" = c(0, 3e7),
+        "CRF02_AG" = c(0, 5e7),
+        "G" = c(0, 3e7),
+        "F1" = c(0, 9e6),
+        "CRF31_BC" = c(0, 4e6)
+      )
+      y_limits <- y_limits_dict[[subtype]]
+
       aln_dist <- merge(dt_plot,
-                        dt_numbers,
-                        by.x = c('sample'),
-                        by.y = c('value'))  %>% 
+            dt_numbers,
+            by.x = c('sample'),
+            by.y = c('value'))  %>% 
         filter(Read_kind %in% c('UnAlignedReads', 'AlignedReads',
-                                'BadQuality','HalfAligned')) %>% 
+                'BadQuality','HalfAligned')) %>% 
         ggplot(aes(x=as.factor(Sample.No.), y=Read_count, fill=Read_kind)) +
         geom_bar(stat="identity")+
         scale_fill_brewer(palette="Paired")+
-        scale_y_continuous(labels = scales::scientific)+
         facet_wrap(vars(library),scales = "free")+
         ylab("Read count")+
         theme(legend.title=element_blank(),
-              legend.position = "right",
-              legend.text=element_text(size=12),
-              axis.title.x = element_blank(),
-              axis.title.y = element_text(margin = margin(r = 30),
-                                          size = 16),
-              panel.spacing = unit(1, "lines"))
-      
-      aln_dist
-      
+          legend.position = "right",
+          legend.text=element_text(size=12),
+          axis.title.x = element_blank(),
+          axis.title.y = element_text(margin = margin(r = 30),
+          size = 16),
+          panel.spacing = unit(1, "lines"))
+           
       
       dt_aln_dist_no = merge(dt_plot,
                              dt_numbers,
@@ -233,47 +244,43 @@ read_type_overview <-  function(subtype,
       
       un_aln_dist <- dt_plot %>% 
         merge(dt_numbers,
-              by.x = c('sample'),
-              by.y = c('value')) %>% 
+          by.x = c('sample'),
+          by.y = c('value')) %>% 
         filter(Read_kind %in% c('UnAlignedReads')) %>% 
         ggplot(aes(x=as.factor(Sample.No.), y=Read_count, fill=Read_kind)) +
         geom_bar(stat="identity")+
         scale_fill_brewer(palette="Paired")+
-        scale_y_continuous(labels = scales::scientific)+
         facet_wrap(vars(library),scales = "free")+
         ylab("Read count")+
         theme(legend.title=element_blank(),
-              legend.position = "bottom",
-              legend.text=element_text(size=14),
-              axis.title.x = element_blank(),
-              axis.title.y = element_text(margin = margin(r = 30),
-                                          size = 18),
-              panel.spacing = unit(1, "lines"))
-      
-      un_aln_dist
+          legend.position = "bottom",
+          legend.text=element_text(size=14),
+          axis.title.x = element_blank(),
+          axis.title.y = element_text(margin = margin(r = 30),
+                  size = 18),
+          panel.spacing = unit(1, "lines"))
+
       
       
       aln_byLib = dt_plot %>% 
         filter(Read_kind %in% c('UnAlignedReads', 'AlignedReads',
-                                'BadQuality','HalfAligned')) %>% 
+                'BadQuality','HalfAligned')) %>% 
         ggplot(aes(x=library, y=Read_count, fill=Read_kind))+
         geom_bar(stat="identity")+
         scale_fill_brewer(palette="Paired")+
-        scale_y_continuous(labels = scales::scientific)+
         ylab("Read count")+
         theme(legend.title=element_blank(),
-              legend.text=element_text(size=14),
-              legend.position = "bottom",
-              axis.text.x = element_text(size = 16,
-                                         margin = margin(b = 10, t=5)),
-              axis.text.y = element_text(size = 14),
-              axis.title.x = element_blank(),
-              axis.title.y = element_text(size = 18,
-                                          margin = margin(r = 15)),
-              panel.spacing = unit(1, "lines"),
-              text = element_text(size = rel(1.5)))
+          legend.text=element_text(size=14),
+          legend.position = "bottom",
+          axis.text.x = element_text(size = 16,
+                     margin = margin(b = 10, t=5)),
+          axis.text.y = element_text(size = 14),
+          axis.title.x = element_blank(),
+          axis.title.y = element_text(size = 18,
+                  margin = margin(r = 15)),
+          panel.spacing = unit(1, "lines"),
+          text = element_text(size = rel(1.5)))
       
-      aln_byLib
       
       dt_plot_perc = dt_plot %>% 
         filter(Read_kind %in% c('UnAlignedReads', 'AlignedReads',
@@ -333,6 +340,12 @@ read_type_overview <-  function(subtype,
       
       aln_byLib_abs
       
+      if (!is.null(y_limits)) {
+        aln_byLib_abs <- aln_byLib_abs + scale_y_continuous(labels = scales::scientific, limits = y_limits)
+      } else {
+        aln_byLib_abs <- aln_byLib_abs + scale_y_continuous(labels = scales::scientific)
+      }
+      aln_byLib
       
       
       if (!dir.exists(out_dir)) {
@@ -401,12 +414,12 @@ subtypesComplete <- c(
   "A",
   "B",
   "C",
+  "D",
   "F1",
   "G",
   "CRF01_AE",
   "CRF02_AG",
-  "CRF31_BC",
-  "G_D_F1_C_CRF31"
+  "CRF31_BC"
 )
 
 
@@ -414,9 +427,68 @@ lapply(subtypesComplete,
        read_type_overview,
        new_protocol = list(TRUE,FALSE),
        input_dir = "../../../results_kranken2/",
-       match_file = "final_datasets/V1_vs_V2/protocols_matching_G_D_F1_C_CRF31.csv",
+       match_file = "final_datasets/V1_vs_V2/protocols_matching.csv",
        sample_file_dir = "final_datasets/V1_vs_V2/",
        output_dir = "final_datasets/V1_vs_V2/")
 
 
+lapply(subtypesComplete, 
+       read_type_overview,
+       new_protocol = list(TRUE,FALSE),
+       input_dir = "../../../results_kranken2/",
+       match_file = "final_datasets/V1_vs_V2/protocols_matching.csv",
+       sample_file_dir = "final_datasets/V1_vs_V2/",
+       output_dir = paste0(Sys.getenv("HIV_MANUSCRIPT_DIR"), "/V1_vs_V2/"))
 
+
+
+read_type_overview(
+  subtype = "CRF02_AG",
+  new_protocol = list(TRUE,FALSE),
+  input_dir = "../../../results_kranken2/",
+  match_file = "final_datasets/V1_vs_V2/protocols_matching.csv",
+  sample_file_dir = "final_datasets/V1_vs_V2/",
+  output_dir = "final_datasets/V1_vs_V2/")
+
+
+
+###RUNNING FOR LLV ######
+
+subtypesLLV <- c(
+  "A",
+  "B",
+  "CRF01_AE",
+  "CRF02_AG"
+)
+
+lapply(subtypesLLV, 
+       read_type_overview,
+       new_protocol = list(TRUE),
+       input_dir = "../../../results_LLV/",
+       match_file = FALSE,
+       sample_file_dir = "final_datasets/LLV/",
+       output_dir = "final_datasets/LLV/")
+
+
+# Combine all LLV data_aln_dist.csv files into one file
+llv_aln_files <- list.files(
+  "final_datasets/LLV/",
+  pattern = "^data_aln_dist\\.csv$",
+  full.names = TRUE,
+  recursive = TRUE
+)
+
+llv_aln_combined <- lapply(llv_aln_files, function(f) {
+  subtype <- sub(".*/plot_scripts_([^/]+)/.*", "\\1", f)
+  protocol <- sub(".*/single_ref/([^/]+)/.*", "\\1", f)
+  df <- read.csv(f)
+  df$subtype  <- subtype
+  df$protocol <- protocol
+  df
+}) |> bind_rows()
+
+write.csv(llv_aln_combined,
+          "final_datasets/LLV/overall/LLV_read_alignment.csv",
+          row.names = FALSE)
+
+print(paste0("Saved combined LLV read alignment to: final_datasets/LLV/overall/LLV_read_alignment.csv"))
