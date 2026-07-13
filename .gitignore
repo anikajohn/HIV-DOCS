@@ -43,3 +43,8 @@ visualisations/kraken_formatting/DataPrep_and_ANOVA.R
 **/.RData
 **/.Rhistory
 **/final_datasets/
+
+# Local machine-specific path configuration (see .env.example / .Renviron.example)
+workflow/.env
+visualisations/kraken_formatting/.Renviron
+visualisations/kraken_formatting/.env

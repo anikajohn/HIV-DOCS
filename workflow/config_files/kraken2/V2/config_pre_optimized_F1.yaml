@@ -1,11 +1,11 @@
 Subtype: "F1"
 Batch: "V2"
 samples: "samples_files/Protocol_V2/samples_F1.tsv"
-input_dir: <PROJECT_ROOT>
-result_dir: <PROJECT_ROOT>/results_kranken2/results_pre_optimized_F1
-reference_sequence: "<PROJECT_ROOT>/references/F1/F1_single.fasta"
+input_dir: "."
+result_dir: "results_kranken2/results_pre_optimized_F1"
+reference_sequence: "references/F1/F1_single.fasta"
 min_read_length: 50
 max_read_gc: 70
 min_read_qual_mean: 30
-kraken2_db: "<PROJECT_ROOT>/GitHub/workflow/standard_db"
+kraken2_db: "standard_db"
 

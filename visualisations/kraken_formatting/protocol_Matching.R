@@ -4,7 +4,7 @@ library(stringr)
 library(readxl)
 library(tidyr)
 
-setwd("<MOUNT_ROOT>/HIV/GitHub/visualisations/kraken_formatting/")
+setwd(Sys.getenv("HIV_REPO_DIR"))
 
 
 protocol_V1 = read.csv("final_datasets/V1_vs_V2/V1_SampleNumbers.csv",na.strings=c("","NA")) 

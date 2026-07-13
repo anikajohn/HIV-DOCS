@@ -1,0 +1,14 @@
+# Copy this file to `.Renviron` in this same directory (gitignored) and fill
+# in your own machine-specific values. R/RStudio auto-loads .Renviron on
+# session start - no sourcing needed.
+
+# Absolute path to this directory (visualisations/kraken_formatting) on your
+# machine - used by setwd() so relative reads/writes in the scripts resolve.
+HIV_REPO_DIR=/path/to/your/checkout/visualisations/kraken_formatting
+
+# Cluster-absolute project root (same value as workflow/.env's PROJECT_ROOT).
+# Used to rewrite absolute symlink targets to paths relative to HIV_REPO_DIR.
+HIV_CLUSTER_ROOT=/path/to/your/project/root
+
+# Local output directory for manuscript-ready plots/tables.
+HIV_MANUSCRIPT_DIR=/path/to/your/manuscript/output/dir

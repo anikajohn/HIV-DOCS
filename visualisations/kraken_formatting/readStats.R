@@ -5,7 +5,7 @@ library(dplyr)
 library(stringr)
 
 
-setwd("<MOUNT_ROOT>/HIV/GitHub/visualisations/kraken_formatting/")
+setwd(Sys.getenv("HIV_REPO_DIR"))
 options(warn=-1)
 
 
@@ -94,7 +94,7 @@ read_type_overview <-  function(subtype,
 
       files_fixed <- vapply(files, function(f) {
         t <- Sys.readlink(f)
-        prefix <- "<PROJECT_ROOT>"
+        prefix <- Sys.getenv("HIV_CLUSTER_ROOT")
         if (!is.na(t) && nzchar(t) && grepl(prefix, t, fixed = TRUE)) {
           rel <- sub(prefix, "../../..", t, fixed = TRUE)
           if (file.exists(rel)) return(rel)
@@ -438,7 +438,7 @@ lapply(subtypesComplete,
        input_dir = "../../../results_kranken2/",
        match_file = "final_datasets/V1_vs_V2/protocols_matching.csv",
        sample_file_dir = "final_datasets/V1_vs_V2/",
-       output_dir = "<MANUSCRIPT_DIR>/V1_vs_V2/")
+       output_dir = paste0(Sys.getenv("HIV_MANUSCRIPT_DIR"), "/V1_vs_V2/"))
 
 
 

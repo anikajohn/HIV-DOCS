@@ -1,6 +1,23 @@
+import os
 import pandas as pd
 
 configfile: "config.yaml"
+
+# Config files store input_dir/result_dir/reference_sequence as paths relative
+# to PROJECT_ROOT, which is machine-specific and never committed. Set it in
+# workflow/.env (see workflow/.env.example) - run_pipeline.sh sources it
+# automatically; for local/dryrun use, `set -a; source .env; set +a` first.
+PROJECT_ROOT = os.environ.get("PROJECT_ROOT")
+if not PROJECT_ROOT:
+    raise WorkflowError(
+        "PROJECT_ROOT is not set. Copy workflow/.env.example to workflow/.env, "
+        "fill in your local paths, then `set -a; source workflow/.env; set +a` "
+        "before running snakemake (run_pipeline.sh does this automatically)."
+    )
+
+for key in ("input_dir", "result_dir", "reference_sequence"):
+    config[key] = os.path.join(PROJECT_ROOT, config[key])
+
 samples = pd.read_table(config["samples"]).set_index("sample", drop=False)
 libary_sample_pairs = list(zip(samples["lib"], samples.index))
 

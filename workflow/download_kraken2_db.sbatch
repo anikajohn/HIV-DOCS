@@ -1,6 +1,5 @@
 #!/bin/bash
 #SBATCH --job-name="download_kraken2_db"
-#SBATCH --mail-user="user@example.com"
 #SBATCH --mail-type=END
 #SBATCH --mail-type=BEGIN
 #SBATCH --mem-per-cpu=8000
@@ -11,7 +10,7 @@
 # kraken2_db config key (see workflow/README.md) points to. Run this from
 # inside the directory that should become that kraken2_db path, e.g.:
 #   mkdir -p standard_db && cd standard_db
-#   sbatch ../download_kraken2_db.sbatch
+#   sbatch --mail-user=you@example.com ../download_kraken2_db.sbatch
 
 set -euo pipefail
 

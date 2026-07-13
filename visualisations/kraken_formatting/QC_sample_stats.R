@@ -7,7 +7,7 @@ library(readxl)
 library(tidyr)
 
 
-setwd("<MOUNT_ROOT>/HIV/GitHub/visualisations/kraken_formatting/")
+setwd(Sys.getenv("HIV_REPO_DIR"))
 options(warn=-1)
 
 
