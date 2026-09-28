@@ -1,4 +1,4 @@
-# Metagenomics pipeline for clinical viral samples 
+# HIV diagnostic pipeline for clinical viral samples 
 
 This snakemake pipeline was developed to classify unaligned reads in clinical (HIV) samples. The workflow consists of the following steps:
 
