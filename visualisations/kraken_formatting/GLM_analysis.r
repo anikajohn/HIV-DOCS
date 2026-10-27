@@ -178,7 +178,6 @@ ggplot(dt_filt, aes(median_cov_round)) +
 
 ##### MODELLING ZERO-INFLATION LLV ####
 
-
 fit.nb.llv <- glmmTMB(median_cov_round ~ method + 
                     Subtype +
                     ( 1 | Sample.No.),
@@ -213,5 +212,49 @@ plotResiduals(simulationOutput, dt_filt$Batch)
 
 ###RANDOM EFFECTS
 plotResiduals(simulationOutput, dt_filt$Sample.No.)
+
+
+
+
+
+##### MODELLING ZERO-INFLATION LLV W/O Agilent ####
+
+dt_filt_noAgilent = dt_filt |> filter(method != "Agilent")
+
+fit.nb.llv.noagilent <- glmmTMB(median_cov_round ~ method + 
+                        Subtype +
+                        ( 1 | Sample.No.),
+                      data = dt_filt_noAgilent,
+                      ziformula = ~ 1,
+                      family = nbinom2)
+
+summary(fit.nb.llv.noagilent)
+
+tidy_fit <- tidy(fit.nb.llv.noagilent, effects = "fixed", conf.int = TRUE)
+write.csv(tidy_fit, "fit_nb_llv_noagilent_summary.csv", row.names = FALSE)
+
+
+
+##### TESTING MODEL ASSUMPTIONS #####
+testDispersion(fit.nb.llv.noagilent)
+
+simulationOutput <- simulateResiduals(fittedModel = fit.nb.llv.noagilent, plot = T)
+
+#Dispersion of the fitted model is not significant
+testDispersion(simulationOutput)
+testZeroInflation(simulationOutput)
+testResiduals(simulationOutput)
+
+#HOMOGENEITY OF VARIANCE IS MET FOR RANDOM EFFECTS
+testCategorical(simulationOutput,dt_filt_noAgilent$Sample.No.)
+
+###FIXED EFFECTS
+plotResiduals(simulationOutput, dt_filt_noAgilent$method)
+plotResiduals(simulationOutput, dt_filt_noAgilent$Subtype)
+plotResiduals(simulationOutput, dt_filt_noAgilent$Batch)
+
+###RANDOM EFFECTS
+plotResiduals(simulationOutput, dt_filt_noAgilent$Sample.No.)
+
 
 

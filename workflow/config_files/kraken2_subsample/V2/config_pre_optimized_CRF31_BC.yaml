@@ -1,0 +1,12 @@
+Subtype: "CRF31_BC"
+Batch: "V2"
+samples: "samples_files/Protocol_V2/samples_CRF31_BC.tsv"
+input_dir: "./results_kranken2/results_pre_optimized_CRF31_BC"
+result_dir: "results_kraken2_subsample/results_pre_optimized_CRF31_BC"
+reference_sequence: "references/CRF31_BC/CRF31_BC_single.fasta"
+min_read_length: 50
+max_read_gc: 70
+min_read_qual_mean: 30
+subsample_size: 50000
+kraken2_db: "standard_db"
+

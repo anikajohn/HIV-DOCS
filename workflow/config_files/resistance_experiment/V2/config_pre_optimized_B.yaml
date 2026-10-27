@@ -1,0 +1,11 @@
+Subtype: "B"
+Batch: "V2"
+samples: "samples_files/resistance_experiment/samples_B.tsv"
+input_dir: "."
+result_dir: "results_kraken_resistance/results_pre_optimized_B"
+reference_sequence: "references/B/B_single.fasta"
+min_read_length: 50
+max_read_gc: 70
+min_read_qual_mean: 30
+kraken2_db: "standard_db"
+

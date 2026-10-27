@@ -1,0 +1,12 @@
+Subtype: "A"
+Batch: "V2"
+samples: "samples_files/low_level_protocol/Protocol_V2/samples_A.tsv"
+input_dir: "./results_LLV/results_pre_optimized_A"
+result_dir: "results_LLV_subsample/results_pre_optimized_A"
+reference_sequence: "references/A/A_single.fasta"
+min_read_length: 50
+max_read_gc: 70
+min_read_qual_mean: 30
+subsample_size: 50000
+kraken2_db: "standard_db"
+

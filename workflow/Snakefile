@@ -108,16 +108,27 @@ bracken_species_reports=[
     for library, sample in bracken_sample_pairs
 ]
 
+# read_summary_stats/qc_read_summary_stats need the raw + trimmed FASTQs (to
+# report before/after read counts), so they only make sense when the pipeline
+# actually starts from raw reads. Configs that start later (e.g. from
+# pre-subsampled good_reads, as under config_files/kraken2_subsample/) should
+# set `skip_read_stats: true` to drop them from the default target and avoid
+# pulling in adaptor_trimming/filter_base_quality for files that don't exist.
+all_inputs = [
+    kraken2_classifications,
+    kraken2_reports,
+    depth_stats,
+    bracken_domain,
+    bracken_domain_reports,
+    bracken_species,
+    bracken_species_reports,
+]
+
+if not config.get("skip_read_stats", False):
+    all_inputs += [read_stats, QC_read_stats]
+
 rule all:
     input:
-        kraken2_classifications,
-        kraken2_reports,
-        read_stats,
-        QC_read_stats,
-        depth_stats,
-        bracken_domain,
-        bracken_domain_reports,
-        bracken_species,
-        bracken_species_reports
+        all_inputs
 
 include: "rules/standard.smk"

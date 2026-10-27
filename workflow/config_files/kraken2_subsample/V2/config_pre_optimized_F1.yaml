@@ -1,0 +1,12 @@
+Subtype: "F1"
+Batch: "V2"
+samples: "samples_files/Protocol_V2/samples_F1.tsv"
+input_dir: "./results_kranken2/results_pre_optimized_F1"
+result_dir: "results_kraken2_subsample/results_pre_optimized_F1"
+reference_sequence: "references/F1/F1_single.fasta"
+min_read_length: 50
+max_read_gc: 70
+min_read_qual_mean: 30
+subsample_size: 50000
+kraken2_db: "standard_db"
+

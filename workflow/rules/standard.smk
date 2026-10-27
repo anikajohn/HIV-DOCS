@@ -14,7 +14,7 @@ rule adaptor_trimming:
         R1_un_trim="{result}/{libary}/{batch}/{subtype}/{sample}/QC/R1_1un.trimmed.fastq.gz",
         R2_un_trim="{result}/{libary}/{batch}/{subtype}/{sample}/QC/R2_2un.trimmed.fastq.gz"
     conda:
-        "../envs/pipeline.yml"
+        "blast"
     resources:
         runtime=1000
     shell:
@@ -38,7 +38,7 @@ rule filter_base_quality:
         R1_filt="{result}/{libary}/{batch}/{subtype}/{sample}/QC/good_reads_1.fastq.gz",
         R2_filt="{result}/{libary}/{batch}/{subtype}/{sample}/QC/good_reads_2.fastq.gz"
     conda:
-        "../envs/pipeline.yml"
+        "blast"
     log:
         "{result}/logs/filter/{libary}/{batch}/{subtype}/{sample}.log"
     resources:
@@ -87,7 +87,7 @@ rule bwa_align:
     output:
         bam="{result}/{libary}/{batch}/{subtype}/{sample}/alignment/REF_aln.bam"
     conda:
-        "../envs/pipeline.yml"
+        "blast"
     params:
         temp="{result}/{libary}/{batch}/{subtype}/{sample}/alignment/tmp_aln.bam"
     resources:
@@ -109,7 +109,7 @@ rule samtools_depth:
     output:
         depth="{result}/{libary}/{batch}/{subtype}/{sample}/alignment/basecnt.txt"
     conda:
-        "../envs/pipeline.yml"
+        "blast"
     resources:
         runtime=5000
     shell:
@@ -127,7 +127,7 @@ rule extract_unmappedReads:
     output:
         unmapped_mates="{result}/{libary}/{batch}/{subtype}/{sample}/unmapped/unmapped_read_mates.fasta"
     conda:
-        "../envs/pipeline.yml"
+        "blast"
     shell:
         """
         # fully not mapped reads = truely foreign
@@ -144,7 +144,7 @@ rule kraken2:
         database=config['kraken2_db'],
         temp_classifications="{result}/{libary}/{batch}/{subtype}/{sample}/kraken2/classifications.txt"
     conda:
-        "../envs/pipeline.yml"
+        "blast"
     resources:
         runtime=10000,
         mem_mb_per_cpu=10000
@@ -177,9 +177,9 @@ rule bracken_domain:
         read_length=config.get('read_length', 150),
         threshold=config.get('bracken_threshold', 10)
     conda:
-        "../envs/pipeline.yml"
+        "blast"
     resources:
-        runtime=1000,
+        runtime=10000,
         mem_mb_per_cpu=4000
     log:
         "{result}/logs/bracken/{libary}/{batch}/{subtype}/{sample}.log"
@@ -206,9 +206,9 @@ rule bracken_species:
         read_length=config.get('read_length', 150),
         threshold=config.get('bracken_threshold', 10)
     conda:
-        "../envs/pipeline.yml"
+        "blast"
     resources:
-        runtime=1000,
+        runtime=10000,
         mem_mb_per_cpu=4000
     log:
         "{result}/logs/bracken/{libary}/{batch}/{subtype}/{sample}.log"
@@ -236,14 +236,14 @@ rule read_summary_stats:
         kraken2_results="{result}/{libary}/{batch}/{subtype}/{sample}/kraken2/classifications.txt.gz",
         unmapped_mates="{result}/{libary}/{batch}/{subtype}/{sample}/unmapped/unmapped_read_mates.fasta"
     conda:
-        "../envs/pipeline.yml"
+        "blast"
     output:
         stats="{result}/{libary}/{batch}/{subtype}/{sample}/read_summary_stats.csv"
     params:
         sample_name="{sample}",
         library_name="{libary}"
     resources:
-        runtime=1000
+        runtime=10000
     shell:
         r"""
         rawRead_count_R1=$(seqkit stats -T {input.rawReads_R1} | awk 'NR==2{{print $4}}')
@@ -300,7 +300,7 @@ rule qc_read_summary_stats:
         R2_trim="{result}/{libary}/{batch}/{subtype}/{sample}/QC/R2.trimmed.fastq.gz",
         unmapped_mates="{result}/{libary}/{batch}/{subtype}/{sample}/unmapped/unmapped_read_mates.fasta"
     conda:
-        "../envs/pipeline.yml"
+        "blast"
     log:
         "{result}/logs/qc_read_summary_stats/{libary}/{batch}/{subtype}/{sample}.log"
     output:

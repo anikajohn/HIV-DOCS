@@ -1,0 +1,134 @@
+import os
+import pandas as pd
+
+configfile: "config.yaml"
+
+# Config files store input_dir/result_dir/reference_sequence as paths relative
+# to PROJECT_ROOT, which is machine-specific and never committed. Set it in
+# workflow/.env (see workflow/.env.example) - run_pipeline.sh sources it
+# automatically; for local/dryrun use, `set -a; source .env; set +a` first.
+PROJECT_ROOT = os.environ.get("PROJECT_ROOT")
+if not PROJECT_ROOT:
+    raise WorkflowError(
+        "PROJECT_ROOT is not set. Copy workflow/.env.example to workflow/.env, "
+        "fill in your local paths, then `set -a; source workflow/.env; set +a` "
+        "before running snakemake (run_pipeline.sh does this automatically)."
+    )
+
+for key in ("input_dir", "result_dir", "reference_sequence"):
+    config[key] = os.path.join(PROJECT_ROOT, config[key])
+
+samples = pd.read_table(config["samples"]).set_index("sample", drop=False)
+libary_sample_pairs = list(zip(samples["lib"], samples.index))
+
+
+kraken2_classifications=[
+    f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/kraken2/classifications.txt.gz"
+    for library, sample in libary_sample_pairs
+],
+
+kraken2_reports=[
+    f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/kraken2/report.txt"
+    for library, sample in libary_sample_pairs
+],
+
+read_stats=[
+    f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/read_summary_stats.csv"
+    for library, sample in libary_sample_pairs
+],
+
+QC_read_stats=[
+    f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/qc_read_summary_stats.csv"
+    for library, sample in libary_sample_pairs
+],
+
+depth_stats=[
+    f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/alignment/basecnt.txt"
+    for library, sample in libary_sample_pairs
+]
+
+# Function to check if sample has sufficient classified reads for Bracken
+def get_samples_with_sufficient_reads():
+    # Check if running with force flag - if so, include all samples
+    import sys
+    if '-F' in sys.argv or '--forceall' in sys.argv:
+        return libary_sample_pairs
+
+    valid_samples = []
+    for library, sample in libary_sample_pairs:
+        report_file = f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/kraken2/report.txt"
+        try:
+            with open(report_file, 'r') as f:
+                lines = f.readlines()
+                if len(lines) <= 1:
+                    continue
+
+                # Get total reads from first line (unclassified) + classified reads from root
+                first_line = lines[0].strip().split('\t')
+                unclassified_reads = int(first_line[1]) if len(first_line) >= 2 else 0
+
+                # Find root line to get total classified reads
+                classified_reads = 0
+                for line in lines[1:]:  # Skip unclassified line
+                    parts = line.strip().split('\t')
+                    if len(parts) >= 5 and parts[3] == 'R' and parts[4] == '1':  # Root level
+                        classified_reads = int(parts[1])  # Total classified reads
+                        break
+
+                total_reads = unclassified_reads + classified_reads
+                classification_rate = classified_reads / total_reads if total_reads > 0 else 0
+
+                if classification_rate > 0.02 and classified_reads >= 15:
+                    valid_samples.append((library, sample))
+
+        except FileNotFoundError:
+            valid_samples.append((library, sample))
+    return valid_samples
+
+# Get samples that have sufficient reads for Bracken
+bracken_sample_pairs = get_samples_with_sufficient_reads()
+
+bracken_domain=[
+    f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/kraken2/bracken_domain.txt"
+    for library, sample in bracken_sample_pairs
+],
+
+bracken_domain_reports=[
+    f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/kraken2/bracken_domain_report.txt"
+    for library, sample in bracken_sample_pairs
+],
+
+bracken_species=[
+    f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/kraken2/bracken_species.txt"
+    for library, sample in bracken_sample_pairs
+],
+
+bracken_species_reports=[
+    f"{config['result_dir']}/{library}/{config['Batch']}/{config['Subtype']}/{sample}/kraken2/bracken_species_report.txt"
+    for library, sample in bracken_sample_pairs
+]
+
+# read_summary_stats/qc_read_summary_stats need the raw + trimmed FASTQs (to
+# report before/after read counts), so they only make sense when the pipeline
+# actually starts from raw reads. Configs that start later (e.g. from
+# pre-subsampled good_reads, as under config_files/kraken2_subsample/) should
+# set `skip_read_stats: true` to drop them from the default target and avoid
+# pulling in adaptor_trimming/filter_base_quality for files that don't exist.
+all_inputs = [
+    kraken2_classifications,
+    kraken2_reports,
+    depth_stats,
+    bracken_domain,
+    bracken_domain_reports,
+    bracken_species,
+    bracken_species_reports,
+]
+
+if not config.get("skip_read_stats", False):
+    all_inputs += [read_stats, QC_read_stats]
+
+rule all:
+    input:
+        all_inputs
+
+include: "rules/standard_subsample.smk"

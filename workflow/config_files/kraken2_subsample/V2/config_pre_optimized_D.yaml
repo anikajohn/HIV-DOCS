@@ -1,0 +1,12 @@
+Subtype: "D"
+Batch: "V2"
+samples: "samples_files/Protocol_V2/samples_D.tsv"
+input_dir: "./results_kranken2/results_pre_optimized_D"
+result_dir: "results_kraken2_subsample/results_pre_optimized_D"
+reference_sequence: "references/D/D_single.fasta"
+min_read_length: 50
+max_read_gc: 70
+min_read_qual_mean: 30
+subsample_size: 50000
+kraken2_db: "standard_db"
+
